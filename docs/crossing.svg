@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 210" fill="none">
+<defs>
+<pattern id="city" width="11" height="10" patternUnits="userSpaceOnUse"><rect width="11" height="10" fill="#849b9c"/><path d="M2 3h6" stroke="#ece6d7" stroke-width="4"/></pattern>
+<pattern id="slats" width="7" height="6" patternUnits="userSpaceOnUse"><rect width="7" height="6" fill="#233f43"/><path d="M3 0v6" stroke="#577372" stroke-width="2"/></pattern>
+<g id="car">
+<rect width="113" height="38" rx="4" fill="#fdfbf1" stroke="#193a3e" stroke-width="2"/>
+<path d="M1 29H112" stroke="#d94625" stroke-width="6"/>
+<path d="M8 8h8v13H8zm13 0h21v13H21zm26 0h19v13H47zm24 0h21v13H71zm26 0h8v13h-8z" fill="#29525a"/>
+<path d="M28 8l-6 13m36-13-6 13m28-13-7 13" stroke="#628184" stroke-width="5"/>
+<path d="M5 2v34m14-34v34m75-34v34m14-34v34" stroke="#90a3a0"/>
+<path d="M12 40h18m50 0h18" stroke="#193a3e" stroke-width="5"/>
+</g>
+<g id="branch"><path d="M0 0q8-38 27-39T50-7" fill="#63847a"/><circle r="16" cx="45" cy="-16" fill="#507569"/><circle r="20" cy="-7" fill="#3d6056"/></g>
+</defs>
+<circle cx="463" cy="83" r="78" fill="#f45934"/>
+<path d="M35 154Q198 97 247 41h48q88 86 201 109" fill="#8ba8a7"/>
+<path d="M196 85l51-44h48l58 51-48-18 5 14-29-17-16 25-13-28-28 21 5-14z" fill="#fffdf3"/>
+<path stroke="#f7f5ed" d="M350 42h87m-25-8h51M490 62h104m-36-9h-46" stroke-width="6"/>
+<path d="M128 154v-26h31v-25h27v24h35v-20h36v21h37v-21h20v-9h35v50h21v-31h40v25h39v-35h36v35h56V92h24v22h40v51" fill="#9fb5ab"/>
+<path fill="url(#city)" d="M289 151h27V89h28v63h56V98h32v55h77V77h32v74h21V86h24v74z"/>
+<g stroke="#15383a" stroke-width="3"><path d="M416 161q41-43 43-112 8 74 44 112m-64-39h41m-37-14h32m-28-13h24m-20-15h17m-14-12h10m-5-21V8M430 144l45-38-23-25 11-9-6-11m31 83-45-38 25-25-13-9 6-11"/>
+<path d="M441 94h36M450 54h18" stroke-width="8"/><path stroke-width="5" d="M424 155q33-49 70 0"/></g>
+<path fill="url(#slats)" d="M85 168v-31h31v-31h22v58h107v-33h51v37h54v-48h31v33h33v36H87z"/>
+<use href="#branch" x="547" y="172"/><use href="#branch" x="591" y="195"/>
+<path d="M14 189H638M30 195h558" stroke="#1d4242" stroke-width="4"/>
+<path d="M80 202h20m138 0h20m138 0h20" stroke="#1d4242" stroke-width="12"/>
+<path d="M36 125h493m-455 0v64m257-64v64m-273-64h40m211 0h40m-9 0-9 12m-248-12-9 12" stroke="#284443" stroke-width="2"/>
+<path d="M207 145l-12-12 18-8 17 8-12 12" stroke="#183637" stroke-width="3"/>
+<g transform="translate(90 144)"><use href="#car"/><use href="#car" x="115"/><use href="#car" x="230"/>
+<path d="M346 0h55q16 0 19 11l4 20-6 7h-72z" fill="#faf6eb" stroke="#193a3e" stroke-width="2"/>
+<path d="M348 29h74" stroke="#e64e27" stroke-width="6"/>
+<path d="M354 8h9v13h-9zm14 0h17v13h-17zm24-3h22q5 1 7 16h-29z" fill="#233e43"/>
+</g>
+<path d="M44 186h36l-2-46H53l-9 6z" fill="#e14b29" stroke="#243e40" stroke-width="2"/><path d="M52 149h19v13H52z" fill="#fff8df"/>
+<path d="M526 192v-52h57v52" fill="#fef6dc" stroke="#193a3e" stroke-width="3"/><path d="M516 145h77l-12-17h-54z" fill="#213f44"/><path d="M533 155h14v34h-14zm19 0h24v24h-24z" fill="#9f5336"/>
+<path d="M552 145h25v17h-25z" fill="#eb5729"/><path d="M564 146v16" stroke="#fff5dc" stroke-width="2"/>
+<path d="M6 124q8-8 16 0 6-9 15-6m64-54q9 0 15 6 7-9 18-8m-3 13q5 0 10 3 5-6 11-5" stroke="#355356" stroke-width="2"/>
+</svg>

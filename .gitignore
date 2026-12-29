@@ -1,0 +1,16 @@
+.env*
+*.key
+*.pem
+.cache/
+.openai/
+__pycache__/
+.venv/
+*.zip
+*.log
+*.cmd
+*.bat
+*.p12
+*.pfx
+*.tar
+*.ini
+*.local

@@ -1,0 +1,1 @@
+window.BRANCHES={"node/2391066033":["니시신주쿠역 앞점 · 지하 1층 · 거리뷰에서 입구가 보이지 않을 수 있어요.","https://shop.tullys.co.jp/detail/4220565"],"node/3636247259":["신주쿠 아일랜드점 · 아트리움 1층 · 지하 연결 통로는 거리 계산에서 빠질 수 있어요.","https://shop.doutor.co.jp/doutor/spot/detail?code=1010427"]};

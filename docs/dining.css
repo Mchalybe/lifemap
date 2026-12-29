@@ -1,0 +1,114 @@
+#instantTabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+#instantTabs button{flex-direction:column;font-size:13px}
+#mealNear{background:#fff5e3;border:1px solid #efcea8;border-radius:10px;margin:12px 20px 0;width:calc(100% - 40px);font-weight:740;font-size:14px;padding:12px;color:#883819}
+#dinner{font-size:14px;line-height:1.55;word-break:keep-all}
+#mealKinds,#mealFields{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#mealKinds button,#dinner .eat button{padding:10px 12px;margin:0;border:1px solid #ccd8d2;border-radius:10px;font-weight:680}
+#mealKinds [aria-pressed=true],#dinner [data-eat]{background:#163e38;color:white}
+#mealFields label{flex:1 0 20%;color:#49605c;font-size:12px}
+#mealFields select{display:block;width:100%;max-width:100%;padding:7px 4px;font-size:14px;min-height:40px;margin:3px 0}
+#mealHabit{display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0}
+#mealHabit select{max-width:70%;flex:1;min-width:0;font-size:13px}
+#mealCount,.bowlEvidence{background:#edf5f1;padding:12px;border-radius:10px;color:#174036}
+.eat{border:1px solid #d4ddd5;border-radius:14px;padding:15px;margin:12px 0;background:#fffefb}
+.eat>div,.bowlEvidence>div{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:4px 0}
+.eat>div:last-child{margin:10px 0 0;font-size:13px}
+.eat b,.eat strong{font-size:19px}
+.eat strong,.mealFlag{color:#9b3418}
+#dinner .sayFood{background:none;padding:0;border:0}
+#dinner .sayFood summary{display:list-item;cursor:pointer;color:#165a53;background:none;padding:9px 0;font-size:14px}
+.sayFood p{font-size:23px;word-break:normal}
+#mealSources small,.eat small{display:block;line-height:1.6;overflow-wrap:anywhere}
+.bowlEvidence{margin:16px 0}
+#stage.full #viaNote{max-width:calc(100% - 92px);word-break:keep-all}
+@media(max-width:600px){
+ #instantTabs{gap:4px}
+ #instantTabs button{font-size:12px;padding:6px 0}
+ #mealFields label{flex-basis:45%}
+ .eat{padding:12px}
+ #mealNear{margin:12px 12px 0;width:calc(100% - 24px)}
+ #mealKinds button,#dinner .eat button{padding:9px 7px;font-size:12px}
+ #dinner .eat>div:last-child{font-size:12px}
+}
+
+#mealTags{display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:13px}
+#mealTags button{border-radius:24px;padding:9px 12px;background:#f2f2ec;font-size:13px}
+#mealTags button[aria-pressed=true],.foodFit{background:#fff0de;color:#8b391b}
+.foodFit{padding:8px 10px;border-radius:9px;font-size:13px}
+#dinner .mealProof{padding:0;border:none;background:#f4f2e9;border-radius:12px;margin:8px 0}
+#dinner .mealProof summary{display:list-item;background:none;color:#19544b;font-size:14px;padding:12px;cursor:pointer}
+.mealProof>div{display:flex;justify-content:space-between;padding:5px 12px}
+.mealProof p,.mealProof small{display:block;margin:0;padding:8px 12px;font-size:13px}
+#mealFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:650px){#mealFields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#dinner .hereOnly{display:flex;align-items:center;gap:7px;padding:5px 0 13px;font-size:13px}#onlyHere{width:18px;height:18px;accent-color:#17433e}
+.foodTrade{margin-top:10px;padding:14px 15px;background:#173e3e;color:#fffaf0;border-radius:14px}
+.foodTrade p,.foodTrade small,.foodTrade a{color:#fffaf0}
+.foodTrade p{margin:5px 0}
+.foodTrade b,.foodTrade a{color:#ffcf9d}
+#modal #dishJump{display:block;width:100%;margin:7px 0 0;text-align:left;font-weight:740;padding:8px 0 0;border:0;border-top:1px solid #ccded6;color:#105948}
+.eat{scroll-margin-top:12px}
+#portal{background:radial-gradient(ellipse at 17% 115%,#245857,transparent 52%),#103938}
+.portalIntro .pitch{font-size:17px;line-height:1.5;color:#d3eee3;margin:12px 0}
+#switchBrand,#slip>div:first-of-type{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#switchBrand{margin:0 0 10px}
+#pickBrand{max-width:none;font-size:16px;font-weight:720;min-width:0;flex:1;background:#fffaf0;color:#143b39;border-radius:12px;min-height:44px;padding:0 12px}
+#switchBrand #tailor{font-size:14px;min-height:44px;text-decoration:none;background:#25504c;border-radius:12px;padding:0 14px}
+#translated{border-bottom:1px solid #d3e0d7;padding-bottom:12px;margin-bottom:12px;line-height:1.25}
+#translated div{display:flex;gap:9px;align-items:center;flex-wrap:wrap;letter-spacing:-.05em;font-size:clamp(20px,1.8vw,28px)}
+#translated strong,#translated span{color:#b63615}
+#translated p{font-size:14px;color:#225a51;font-weight:650;margin:7px 0 0;word-break:keep-all}
+#slipTitle{font-size:19px;margin-top:8px}
+#slipNote{margin:5px 0 10px}
+#slipAction{min-height:44px}
+#modal:has(#dinner){width:min(100%,640px);padding:22px;scroll-padding-top:62px}
+#modal:has(#dinner) form{position:sticky;top:0;z-index:3}
+#modal:has(#dinner) form button{border-radius:50%;background:#e8efe9;width:44px;height:44px}
+#dinnerAt{margin:0;color:#446661}
+#mealOptions{border:0;border-radius:12px;padding:0;background:#f2f4ef;margin:9px 0}
+#mealOptions summary{cursor:pointer;font-size:14px;display:flex;align-items:center;min-height:46px;padding:8px 12px;color:#154843;font-weight:710}
+#mealOptions[open]{padding:0 12px 10px}
+#mealOptions[open] summary{padding-left:0}
+#modal #applyMeal{width:100%;padding:12px;border-radius:10px;background:#154843;color:white}
+#dinner #mealFields select,#mealHabit select{font-size:16px;min-height:44px}
+#mealHabit select{padding:4px}
+#dinner #mealKinds button,#mealTags button{min-height:44px;padding:8px 11px}
+#mealKinds{gap:4px;margin:6px 0}
+#modal #dishJump{min-height:44px;font-size:15px}
+#mealCount{padding:9px 12px;font-size:13px}
+#dinner .eat:first-child{border:1.5px solid #337665;box-shadow:0 5px 14px #143b3910}
+#dinner .eat summary,#dinner .eat a{display:inline-flex;align-items:center;min-height:32px}
+#dinner .eat summary{cursor:pointer;min-height:44px}
+@media(max-width:820px){
+ #portal .portalIntro{padding:2px 4px}
+ #portal .portalIntro h1{font-size:clamp(21px,6.4vw,32px);max-width:100%;margin:10px 0 5px}
+ #portal>img{top:48px;right:1%;width:33%}
+ .portalIntro .pitch{margin:6px 0;font-size:13px}
+ .pitch br{display:none}
+ .pitch br:after{content:" "}
+ #slipTitle{font-size:17px}
+ #slipNote{font-size:13px}
+ #slipMeta{font-size:11px}
+ #instantTabs button{font-size:12px}
+ #instantTabs{gap:4px;margin-bottom:7px}
+ #translated p{font-size:13px}
+ #modal:has(#dinner){margin:auto auto 0;max-width:100%;max-height:96dvh;border-radius:22px 22px 0 0;padding:16px 15px calc(20px + env(safe-area-inset-bottom))}
+ #modal:has(#dinner) h2{font-size:20px;margin:4px 0}
+ #mealHabit{margin:9px 0}
+ #mealHabit select{max-width:none}
+ #mealKinds{display:grid;grid-template-columns:repeat(4,1fr)}
+ #dinner #mealKinds button{padding:5px 1px;font-size:13px}
+ #dinner .eat{padding:12px}
+}
+@media(max-width:355px){#portal>img{width:27%}#switchBrand #tailor{font-size:13px;padding:0 7px}.portalIntro .pitch{font-size:12px}}
+#modal #mealOptions summary{background:#163f3b;color:white;justify-content:center;letter-spacing:-.02em;border-radius:11px;padding:10px}
+#mealOptions[open]{padding:0 0 12px}
+#mealOptions[open]>:not(summary){width:calc(100% - 20px);margin-left:10px}
+#mealOptions[open] summary{border-radius:11px 11px 0 0}
+#mealOptions[open] summary:after{content:'닫기';font-size:12px;margin-left:8px}
+#dinner .approach{background:#fff2d9;padding:10px 12px;border-radius:10px;color:#694118;font-size:14px}
+#dinner .approach details,#dinner .approach summary{background:transparent;color:#694118;padding:0;border:0;font-size:13px}
+#trialStart,#trialStop,#trialConsent,#trialGo{padding:12px 16px;min-height:44px;border-radius:12px;margin:8px auto;font-weight:700}
+#trialStart{background:#d8eee6;color:#153d38}
+#modal #mealOptions[open] #applyMeal{width:calc(100% - 20px)}

@@ -1,0 +1,197 @@
+{
+  "시부야": {
+    "note": "사쿠라 스테이지 시부야 사이드 지하 2층입니다.",
+    "indoor": true,
+    "ref": "node/12452329282",
+    "url": "https://map.mcdonalds.co.jp/mcdonalds/map/13980"
+  },
+  "신주쿠니시구치": {
+    "note": "파이브 K 빌딩 1층이에요. 지상 출구를 확인하세요.",
+    "indoor": false,
+    "ref": "node/2708087306",
+    "url": "https://pkg.navitime.co.jp/matsuyafoods/spot/detail?code=0000000377&lang=ja"
+  },
+  "유라쿠초": {
+    "note": "유라쿠초점 주소와 출구 방향을 대조하세요.",
+    "indoor": false,
+    "ref": "node/1992017307",
+    "url": "https://stores.yoshinoya.com/yoshinoya/spot/detail?code=ysn_041322&lang=ja"
+  },
+  "오사카": {
+    "note": "지하 매장의 정확한 지점과 통로가 미확인 상태예요.",
+    "indoor": true,
+    "ref": "node/14061278513",
+    "url": ""
+  },
+  "히가시우메다": {
+    "note": "오사카역 앞 제4빌딩 안에서 찾아주세요.",
+    "indoor": true,
+    "ref": "node/14026329285",
+    "url": "https://stores.marugame.com/111054"
+  },
+  "다카사키": {
+    "note": "다카사키 몬트레 건물 안내를 먼저 확인하세요.",
+    "indoor": true,
+    "ref": "node/10708136595",
+    "url": "https://www.takasakitb.co.jp/t-montres/shop/383"
+  },
+  "게이세이지바": {
+    "note": "마인즈 지바 9층입니다. 엘리베이터 이동을 고려하세요.",
+    "indoor": true,
+    "ref": "node/10289019627",
+    "url": "https://shop.saizeriya.co.jp/sz_restaurant/spot/detail?code=1561&lang=ja"
+  },
+  "지바추오": {
+    "note": "지바추오점 공사 휴무 공지를 확인하세요.",
+    "indoor": false,
+    "ref": "node/1923592471",
+    "url": "https://stores.yoshinoya.com/yoshinoya/spot/detail?code=ysn_048389&lang=ja"
+  },
+  "덴테쓰토야마": {
+    "note": "덴테쓰토야마 역 건물 안에서 찾아주세요.",
+    "indoor": true,
+    "ref": "node/13758884223",
+    "url": "https://www.zetteria.jp/shop/shop2601.html"
+  },
+  "가나자와": {
+    "note": "가나자와 햐쿠반가이 내부 안내를 확인하세요.",
+    "indoor": true,
+    "ref": "node/14212307864",
+    "url": "https://stores.yoshinoya.com/yoshinoya/spot/detail?code=ysn_045718"
+  },
+  "후쿠이": {
+    "note": "구루후 후쿠이역 시설 안에 있어요.",
+    "indoor": true,
+    "ref": "node/14212432866",
+    "url": "https://map.mcdonalds.co.jp/map/18526"
+  },
+  "고후": {
+    "note": "직선거리보다 크게 돌아가는 경로예요. 고후역 앞 지점을 확인하세요.",
+    "indoor": true,
+    "ref": "node/4755817623",
+    "url": "https://www.mos.jp/shop/search/?pref_cd=19&sv02=1"
+  },
+  "메이테쓰기후": {
+    "note": "운영사 안내는 2번 출구에서 약 1분이에요. 역 대표점 기준과 달라요.",
+    "indoor": true,
+    "ref": "node/6477439602",
+    "url": "https://www.bestmore.jp/tenpo/gifuekimae"
+  },
+  "긴테쓰욧카이치": {
+    "note": "역과 보행로 사이 간격이 커요. 욧카이치 긴테쓰점 방향을 확인하세요.",
+    "indoor": false,
+    "ref": "node/4358137411",
+    "url": "https://map.mcdonalds.co.jp/map/24009"
+  },
+  "오쓰": {
+    "note": "비에라 오쓰 건물 안에서 찾아주세요.",
+    "indoor": true,
+    "ref": "node/5872885477",
+    "url": "https://www.jrwd.co.jp/vierra/otsu.html"
+  },
+  "비와코하마오쓰": {
+    "note": "마지막 60m는 추정 구간이에요. 하마오쓰점 입구를 확인하세요.",
+    "indoor": false,
+    "ref": "node/12143778470",
+    "url": "https://maps.sukiya.jp/jp/detail/2055.html"
+  },
+  "마쓰에": {
+    "note": "이온 마쓰에 쇼핑몰 안에서 지점을 확인하세요.",
+    "indoor": true,
+    "ref": "node/11049566993",
+    "url": "https://md.mapion.co.jp/b/misterdonut/info/0864/"
+  },
+  "시모노세키": {
+    "note": "시몰 4층이에요. 건물 내부 이동은 계산에서 빠져요.",
+    "indoor": true,
+    "ref": "node/6154596938",
+    "url": "https://www.seamall.jp/shopguide/4f-saizeriya/"
+  },
+  "나가사키": {
+    "note": "가모메 시장 1층이에요. 역 안의 시장 표지판을 따라가세요.",
+    "indoor": true,
+    "ref": "node/14292087097",
+    "url": "https://www.amu-n.co.jp/floor/detail/index_cd-000240.html"
+  },
+  "마쓰에 이전": {
+    "note": "역 구내 이전 지점은 추천에서 제외했어요.",
+    "indoor": true,
+    "ref": "node/3167928092",
+    "url": "https://unseki.co.jp/blog/open/soba/7496",
+    "archived": {
+      "m": 482,
+      "b": "奥出雲 大橋",
+      "g": 4,
+      "ref": "node/3167928092",
+      "name": "奥出雲 大橋",
+      "ll": [
+        35.4637483,
+        133.0629244
+      ],
+      "path": [
+        [
+          -86,
+          29
+        ],
+        [
+          -80,
+          43
+        ],
+        [
+          -103,
+          42
+        ],
+        [
+          -126,
+          45
+        ],
+        [
+          -144,
+          48
+        ],
+        [
+          -238,
+          58
+        ],
+        [
+          -248,
+          60
+        ],
+        [
+          -250,
+          61
+        ],
+        [
+          -252,
+          57
+        ],
+        [
+          -255,
+          42
+        ],
+        [
+          -251,
+          41
+        ],
+        [
+          -123,
+          9
+        ],
+        [
+          -98,
+          3
+        ],
+        [
+          -4,
+          -17
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "offset": 15,
+      "detour": 5.310831288884747
+    }
+  }
+}
