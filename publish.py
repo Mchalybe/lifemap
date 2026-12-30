@@ -86,6 +86,16 @@ def build():
             page('q-'+q['slug'],title,q['week']+' 측정 주 · AI '+str(q['models'])+'개의 답변에서 자주 나온 표기',evidence+'<ul>'+data+'</ul>'+a('category-'+str(i)+'.html','일본 '+cat+' 도보 후보 보기'))
         page('category-'+str(i),'일본 '+cat+' 도보 비교',f'한일 추천 질문과 {len(plots)}개 역에서 찾은 '+cat+' 체인',qlinks+src+'<ul>'+body+'</ul><p>지도와 연결한 체인만 표시합니다. 별칭이 여러 개면 최대 단일 표기 수를 사용합니다.</p>')
         guide+='<h2>'+a('category-'+str(i)+'.html',cat)+'</h2>'+qlinks+src+'<ul>'+body+'</ul>'
+    archive='<p>질문별로 정상 응답한 AI 중 해당 이름을 답변에 포함한 AI 수를 집계했습니다. 다른 표기는 따로 표시합니다. 공식 사이트가 열리지 않을 때도 이 자료를 확인할 수 있어요.</p>'
+    for lang,reg,label in [('ko','ko-kr','한국'),('ja','ja-jp','일본')]:
+        items=feed[lang]
+        records=[*items['list'],items.get('burger'),items.get('gyudon')]
+        for title,row in zip(['카페','편의점','생활잡화','뷰티','햄버거','규동'],records):
+            if not row:continue
+            archive+='<section id="'+h(row['slug'])+'"><h2>'+label+' · '+title+'</h2><p>'+source(reg,row)+' · 응답 AI '+str(row['models'])+'곳</p>'
+            archive+='<ol>'+''.join('<li>'+h(n)+'　'+str(v)+' / '+str(row['models'])+'</li>' for n,v in sorted(row['mentions'].items(),key=lambda it:-it[1]))+'</ol></section>'
+    page('measurements','한일 브랜드 언급 집계','GenRank.com API · 질문별 측정 주와 원본 링크',archive)
+    guide='<p>'+a('measurements.html','전체 질문 집계와 원본 링크')+'</p>'+guide
     from station_pages import generate
     generate(page,a,plots,feed,brands,ko,aliases,source)
     page('guide','일본 체인별 도보 가이드',f'일본 47개 도도부현 {len(plots)}개 역에서 평소 가던 가게를 찾아보세요.',guide)

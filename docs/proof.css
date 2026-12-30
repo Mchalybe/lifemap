@@ -1,3 +1,4 @@
+.watchDemo{display:inline-flex;align-items:center;padding:10px 12px;min-height:44px;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}.watchDemo:hover{text-decoration:underline}
 #status a,#evidence a,.proofPanel a{color:#086457;text-decoration:underline;text-underline-offset:3px}
 #status,#evidence{line-height:1.8;word-break:keep-all;overflow-wrap:anywhere}
 .proofPanel{background:#eef6f1;border-radius:18px;padding:18px;margin:16px 0;color:#133834}

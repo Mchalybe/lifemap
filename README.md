@@ -2,6 +2,8 @@
 
 한국에서 자주 가는 브랜드와 선호 이유를 바탕으로 일본 역 주변의 매장을 비교합니다.
 
+[직접 사용](https://mchalybe.github.io/lifemap/) · [84초 시연 영상](https://mchalybe.github.io/lifemap/demo.html) · [질문별 집계와 출처](https://mchalybe.github.io/lifemap/measurements.html)
+
 ## 로컬 실행
 
 Python 3.11 이상에서 아래 명령을 실행한 뒤 http://127.0.0.1:8000 을 엽니다. 저장된 집계 데이터로 실행되며 키가 필요하지 않습니다.

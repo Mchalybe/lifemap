@@ -81,7 +81,7 @@ function coverageGap(i, area, mins) {
 }
 function originLinks(i){
  if(!live)return '측정 자료 없음 · 거리와 메뉴만 비교해요.';
- return '출처: '+link(questionURL('ja',i),'GenRank.com 일본')+' '+esc(live.ja.list[i].week)+' · '+link(questionURL('ko',i),'한국')+' '+esc(live.ko.list[i].week);
+ return '출처: '+link(questionURL('ja',i),'GenRank.com 일본')+' '+esc(live.ja.list[i].week)+' · '+link(questionURL('ko',i),'한국')+' '+esc(live.ko.list[i].week)+' · <a href="measurements.html#'+ids[i]+'">집계 보기</a>';
 }
 function proofPanel(i,mins){
  const report=coverageGap(i,city,mins);
