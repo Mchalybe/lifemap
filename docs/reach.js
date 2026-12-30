@@ -24,6 +24,7 @@ function reachLine(d,mins=limit){
 }
 function reachBanner(i){
  const d=reachData(i),el=$('reach');
+ renderLens(i);
  if(live){
   $('status').innerHTML=originLinks(i)+(window.SYNC_ERROR?' · 갱신 실패 · 마지막 정상 자료를 표시해요.':'');
   $('evidence').innerHTML=originLinks(i)+' · <a href="guide.html">전체 질문</a>';

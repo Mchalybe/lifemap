@@ -1,0 +1,34 @@
+#habitLens{box-sizing:border-box;margin:16px auto;padding:20px clamp(15px,3vw,32px);background:#fffdf7;border:1px solid #d3e1d9;border-radius:22px;color:#103b36;line-height:1.5;word-break:keep-all}
+#habitLens[hidden]{display:none}
+#habitLens h2{margin:8px 0 12px;font-size:clamp(21px,4vw,28px);letter-spacing:-.05em}
+.lensHead,.lensCount,#lensSheet button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.lensHead{color:#38625c;font-size:14px;font-weight:700}
+.lensKeys{display:flex;flex-wrap:wrap;gap:6px}
+.lensKeys button,#lensList,#lensSheet button{border:1px solid #bbd2c8;border-radius:12px;background:transparent;min-height:44px;padding:10px 14px;font:inherit;font-size:15px;font-weight:700;color:inherit;height:auto;text-align:left}
+.lensKeys button[aria-pressed=true]{color:white;background:#0c5046;border-color:#0c5046}
+.lensKeys button[aria-pressed=true]:before{content:'✓ ';font-weight:500}
+.lensCount{margin:18px 0 6px;font-variant-numeric:tabular-nums}
+.lensCount strong{font-size:21px}
+.lensRail{position:relative;display:flex;overflow:hidden;height:14px;border-radius:5px;background:#dae6df}
+.lensRail:after{position:absolute;inset:0;content:'';background:linear-gradient(to right,transparent calc(100% - 2px),#fffdf7 0) 0 0/calc(100% / var(--slots)) 100%}
+.lensRail i:first-child{background:#136657}.lensRail i:nth-child(2){background:#f77645}
+#lensOutcome p{margin:10px 0 2px;font-size:16px}
+#lensOutcome small,#lensSheet small,#lensSheet span{display:block;font-size:13px;color:#44615a;line-height:1.65}
+#lensOutcome small+small{margin-top:6px}
+#lensList{background:#e3f1ea;width:100%;margin-top:14px;text-align:center}
+#lensSheet{line-height:1.6;word-break:keep-all}
+#lensSheet details{margin:12px 0;font-size:14px}
+#lensSheet summary{cursor:pointer;padding:10px 12px;border-radius:10px}
+#lensSheet button{padding:8px 0;border:none;width:100%;color:#104f42}
+#lensSheet article{border-top:1px solid #c9dcd1;padding:8px 0}
+#lensSheet a,#lensOutcome a{text-underline-offset:3px}
+#habitLens button:focus-visible,#lensSheet button:focus-visible{outline:3px solid #c44b22;outline-offset:2px}
+@media(min-width:850px){#habitLens{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:center}.lensHead,#habitLens h2,.lensKeys,.lensHint{grid-column:1}#lensOutcome{grid-column:2;grid-row:1/5}.lensCount{margin-top:0}#lensList{grid-column:2}}
+#habitLens .lensHint{font-size:14px;color:#3d6059;margin:0 0 12px}
+#habitLens h2{margin-bottom:5px}
+#lensSheet summary{padding:10px 12px}
+@media(min-width:850px){#habitLens .lensKeys{align-items:start}#habitLens{grid-template-rows:auto auto auto 1fr}}
+
+#portal #translated .matches .lensJump{font:inherit;font-weight:700;padding:6px 10px;border:0;border-radius:10px;min-height:36px;height:auto}
+#portal #translated .matches .lensJump:hover{text-decoration:underline;text-underline-offset:3px}
+#portal #translated .matches .lensJump:focus-visible{outline:3px solid #c44b22}

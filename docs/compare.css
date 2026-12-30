@@ -1,0 +1,33 @@
+/* Walk options share one origin and use the nearest route as their baseline. */
+#walkChoices{gap:10px;font-variant-numeric:tabular-nums}
+#walkChoices .chooseOrigin{padding:6px 10px}
+#walkChoices .walkLocation,#walkChoices .walkSource{font-size:13px;color:#42605a}
+#walkChoices .walkSource a{color:#075949;display:inline-block}
+#walkChoices .walkSource{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+#walkChoices .walkSource span{white-space:nowrap}
+#walkChoices .walkSort{display:flex;gap:3px;padding:4px;background:#eef4ef;border-radius:15px}
+#walkChoices .walkSort button{display:block;flex:1;min-height:44px;padding:6px 2px;border:0;text-align:center;font-size:15px;font-weight:700;line-height:1.35;letter-spacing:-.04em;border-radius:12px;background:transparent;color:#29534c}
+#walkChoices .walkSort button:hover{background:#d7e7dc}
+#walkChoices .walkSort button[aria-pressed=true]{background:#104e41;color:#fff}
+#walkChoices #walkInsight{font-size:18px;letter-spacing:-.04em;line-height:1.45;white-space:pre-line;text-wrap:pretty}
+#walkRanks{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#walkRanks button{grid-template-columns:minmax(0,1fr) auto;gap:6px 4px;padding:13px;overflow-wrap:anywhere}
+#walkRanks button:first-child{border-color:#559782;background:#f3fbf5}
+#walkRanks button:hover{background:#e1f5eb;border-color:#226c5c}
+#walkRanks button em{display:inline-block;margin-right:7px;color:#095944;font-style:normal;font-weight:700}
+#walkRanks button .walkOver{color:#a23817;font-weight:700}
+#walkChoices details{font-size:13px;color:#3b5952}
+#walkChoices summary{cursor:pointer;padding:12px 0;font-weight:700}
+#walkChoices details p+p{margin-top:10px}
+#walkChoices #walkRetry{display:block;text-align:center;color:#fff;background:#104e41}
+@media(max-width:420px){
+ #walkChoices .walkSort button{font-size:14px}
+ #walkChoices #walkInsight{font-size:16px}
+ #walkRanks button{padding:10px}
+ #walkRanks button b{font-size:14px}
+}
+@media(max-width:350px){
+ #walkChoices .walkSort button{font-size:13px}
+ #walkRanks button b:nth-child(2){font-size:13px}
+ #walkRanks button small,#walkRanks button span{font-size:12px}
+}

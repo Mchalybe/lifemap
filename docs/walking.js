@@ -62,7 +62,37 @@ function gateChoices(p) {
  }
  return Array.from(unique.values());
 }
-async function compareDeparture(p,i,d){
+const walkOrderByDoor=new WeakMap();
+function rankWalks(rows,order){
+ // Distance breaks ties. Keep the original nearest-first list intact.
+ const score=r=>order==='taste'?r.hits:order==='ai'?r.signal.n:0;
+ return [...rows].sort((a,b)=>score(b)-score(a)||a.door.m-b.door.m||b.hits-a.hits);
+}
+function walkInsight(rows,order,i){
+ const near=rows[0],ranked=rankWalks(rows,order),first=ranked[0];
+ const taste=why[i].length;
+ const brand=r=>labels[r.s.b];
+ const extra=r=>r.door.m===near.door.m?'같은 거리':(r.door.m-near.door.m)+'m 더';
+ const agrees=(r)=>fit(i,r.s.b).map(k=>!i&&!k?budget+'엔 이내':reasons[i][k]);
+ const tie=ranked[1]?.signal.n===first.signal.n;
+ if(order==='ai'){
+  const n=first.signal.n;
+  return brand(first)+' · '+(tie?'공동 ':'')+'최다 언급 '+n+'/'+live.ja.list[i].models+'곳'+
+    (first===near?' · 최단 거리': ' · '+extra(first));
+ }
+ if(order==='taste'){
+  if(!first.hits)return '선택한 취향이 확인된 곳이 없어 가까운 순으로 정렬했어요.';
+  return brand(first)+' · '+(first===near?'최단 거리':extra(first))+'\n'+agrees(first).join(', ')+' 일치';
+ }
+ const better=taste&&rows.find(r=>r.hits>near.hits&&r.door.m<=limit*75);
+ if(better){
+  const betterAt=agrees(better).filter(t=>!agrees(near).includes(t));
+  return brand(better)+' · '+extra(better)+'\n'+betterAt[0]+' 조건이 맞아요.';
+ }
+ return brand(near)+'까지 약 '+near.door.m+'m'+(near.door.m>limit*75?' · 모든 후보가 희망 시간을 넘어요.':
+  taste&&near.hits===taste&&knownDrink(i,near.s.b)?' · 내 취향이 모두 맞아요.':' · 약 '+Math.ceil(near.door.m/75)+'분');
+}
+async function compareDeparture(p,i,d,order=walkOrderByDoor.get(d)||'near'){
  const prompt='같은 출발점에서 비교';
  const gates=gateChoices(p);
  function picker(){
@@ -73,7 +103,7 @@ async function compareDeparture(p,i,d){
    gates.map((gate,n)=>'<option value="'+n+'" '+(gate.ref===d?.ref?'selected':'')+'>'+esc(gateLabel(gate))+
    (gates.filter(other=>other.code===gate.code).length>1?' · '+Math.round(Math.hypot((gate.ll[0]-p.center[0])*111000,(gate.ll[1]-p.center[1])*111320*Math.cos(p.center[0]*Math.PI/180)))+'m 지점':'')+'</option>').join('')+'</select>';
   box.prepend(label);
-  $('walkFrom').onchange=e=>{if(e.target.value!=='')compareDeparture(p,i,gates[+e.target.value])};
+  $('walkFrom').onchange=e=>{if(e.target.value!=='')compareDeparture(p,i,gates[+e.target.value],order)};
  }
  if(!d){show(prompt,'<div id="walkChoices"><p>실제 출구를 고르면 그곳에서 각 매장까지 다시 계산해요. 역 내부 이동은 제외해요.</p></div>');picker();return}
  show(prompt,'<p id="waitWalk" role="status">보행로를 따라 거리를 다시 계산하고 있어요…</p>');
@@ -83,24 +113,44 @@ async function compareDeparture(p,i,d){
   if(!wait.isConnected||!modal.open)return;
   const rows=sameStartOptions(p,i,d,net);
   if(!rows.length){show(prompt,'<div id="walkChoices"><p>연결을 확인할 수 있는 매장이 없어요. 다른 출구나 지도의 보행로를 선택해 주세요.</p></div>');picker();return}
-  const within=rows.filter(r=>r.door.m<=limit*75);
-  const fitRows=within.filter(r=>r.hits===why[i].length&&knownDrink(i,r.s.b));
-  const best=fitRows[0];
-  const better=within.find(r=>r.hits>rows[0].hits);
-  const trade=better?(better.door.m===rows[0].door.m?'같은 거리의 ': (better.door.m-rows[0].door.m)+'m 더 걸어 ')+labels[better.s.b]+'에 가면 취향이 '+(better.hits-rows[0].hits)+'개 더 맞아요.':'';
-  const msg=best&&best!==rows[0]?'가장 가까운 곳에서 '+(best.door.m-rows[0].door.m)+'m 더 걸으면 '+labels[best.s.b]+'에서 조건을 모두 충족해요.':
-    best?'가장 가까운 '+labels[best.s.b]+'에서 조건을 모두 충족해요.':trade|| (within.length?'도보 한도 안에 모든 조건이 맞는 곳은 없어요.':'모든 후보가 도보 한도를 넘어요.');
-  show(prompt,'<div id="walkChoices"><p>'+esc(p.title)+'역 · '+esc(gateLabel(d))+' 기준 · 예상 거리</p><strong>'+esc(why[i].length?msg:'가까운 순으로 비교했어요.')+'</strong>'+
-  (live?'<small>'+link(questionURL('ja',i),'출처: GenRank.com 일본')+' · 측정 주 '+esc(live.ja.list[i].week)+'</small>':'')+
-  rows.map(({s,door,hits,signal},k)=>'<button data-walkchoice="'+k+'"><b>'+esc(labels[s.b])+'</b><b>'+door.m+'m · 약 '+Math.ceil(door.m/75)+'분</b><span>'+
-  (door.m>limit*75?'희망 거리 초과 · ':'')+(why[i].length?'조건 '+hits+'/'+why[i].length+' · ':'')+(live?'AI 언급 '+signal.n+'/'+live.ja.list[i].models:'')+'</span><small>'+walkDescription(p,s,door)+'</small></button>').join('')+
-  '<small>역 대표점 주변에서 조사한 매장을 같은 출발점으로 비교해요. 1.4km 초과, 연결이 불명확하거나 우회가 큰 경로는 제외합니다. 역 내부 이동은 포함하지 않아요.</small></div>');
+  const asks=why[i].length,record=live?.ja.list[i];
+  const modes=[['near','거리순'],...(asks?[['taste','취향순']]:[]),...(record?[['ai','AI 언급순']]:[])];
+  if(!modes.some(([key])=>key===order))order='near';
+  show(prompt,'<div id="walkChoices"><p class="walkLocation">'+esc(p.title)+'역 · '+esc(gateLabel(d))+' 기준 · 예상 거리</p>'+
+   (modes.length>1?'<div class="walkSort" role="group" aria-label="매장 정렬">'+modes.map(([key,label])=>btn('walksort',key,label,key===order)).join('')+'</div>':'')+
+   '<strong id="walkInsight" role="status"></strong>'+
+   (record?'<small class="walkSource">'+link(questionURL('ja',i),'출처: GenRank.com 일본')+' <span>측정 주 '+esc(record.week)+'</span></small>':'<small>AI 집계가 없어 거리와 확인된 취향으로만 비교해요.</small>')+
+   '<div id="walkRanks"></div><details><summary>거리와 언급 수는 어떻게 계산하나요?</summary>'+
+   '<p>역 주변 조사 지점 중 체인별 한 곳을 비교해요. 분당 75m로 예상하며 역 내부 이동은 제외해요. 점선은 도로와 출입구 사이의 추정 구간이에요. 1.4km를 넘거나 연결이 어렵거나 우회가 큰 길은 제외해요.</p>'+
+   (record?'<p>일본 질문에 정상 응답한 AI '+record.models+'곳 중 체인을 언급한 수예요. 다른 표기는 가장 많이 나온 하나만 세요. 동률이면 가까운 곳이 먼저예요.</p>':'')+
+   '<p>취향은 확인된 항목만 세요. 지점별 메뉴와 재고는 다를 수 있어요.</p></details></div>');
   picker();
+  const ranked=$('walkRanks');
+  function render(){
+   $('walkChoices').querySelectorAll('[data-walksort]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.walksort===order)));
+   $('walkInsight').textContent=walkInsight(rows,order,i);
+   ranked.innerHTML=rankWalks(rows,order).map(r=>{
+    const {s,door,hits,signal}=r,extra=door.m-rows[0].door.m;
+    const facts=[asks?'취향 '+hits+'/'+asks:'',record?'AI 언급 '+signal.n+'/'+record.models:'',!knownDrink(i,s.b)?'음료 미확인':''].filter(Boolean);
+    return '<button data-walkchoice="'+rows.indexOf(r)+'"><b>'+esc(labels[s.b])+'</b><b>약 '+door.m+'m · '+Math.ceil(door.m/75)+'분</b>'+
+     '<span><em>'+(extra?'+'+extra+'m':'최단 거리')+'</em>'+facts.join(' · ')+'</span>'+
+     (door.m>limit*75?'<small class="walkOver">희망 시간 '+limit+'분 초과</small>':'')+
+     '<small>'+walkDescription(p,s,door)+'</small></button>';
+   }).join('');
+  }
+  render();
   $('walkChoices').onclick=e=>{
+   const sort=e.target.closest('[data-walksort]');
+   if(sort){order=sort.dataset.walksort;render();return}
    const b=e.target.closest('[data-walkchoice]');if(!b)return;
    const {s,door}=rows[+b.dataset.walkchoice];
+   walkOrderByDoor.set(door,order);
    modal.close();
    atlas.meal(p,s,labels[s.b],()=>compareDeparture(p,i,door),true,'same',true,door);
   };
- }catch(e){if(wait.isConnected)wait.textContent='보행 자료를 읽지 못했어요. 연결 상태를 확인하거나 길찾기를 이용하세요.'}
+ }catch(e){
+  if(!wait.isConnected||!modal.open)return;
+  show(prompt,'<div id="walkChoices"><p role="status">보행 자료를 읽지 못했어요. 연결 상태를 확인해 주세요.</p><button id="walkRetry">다시 계산하기</button></div>');
+  picker();$('walkRetry').onclick=()=>compareDeparture(p,i,d,order);
+ }
 }

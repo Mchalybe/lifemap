@@ -60,10 +60,21 @@ const pocket=(()=>{
  function hero(i,s,brand,traits,hits){
   const p=current.p,root=$('translated');root.replaceChildren();
   if(!s){root.textContent=brand+'에 맞는 매장이 없어요. 다른 역이나 조건을 골라 보세요.';return}
-  const rows=traits.map((t,k)=>'<span class="'+(t.startsWith('✓')?'match':'unknown')+'">'+esc(t)+'</span>');
+  const rows=traits.map((t,k)=>{
+   const cls=t.startsWith('✓')?'match':'unknown';
+   if($('habitLens').hidden)return '<span class="'+cls+'">'+esc(t)+'</span>';
+   return '<button type="button" class="lensJump '+cls+'" data-lensjump="'+k+'" aria-label="'+esc(t)+' 기준으로 다른 역 비교">'+esc(t)+' ↘</button>';
+  });
   if(s.m>limit*75)rows.unshift('<span class="unknown">도보 한도 초과</span>');
   const body=rows.slice(0,2).join('')+(rows.length>2?'<button class="allTraits">+'+(rows.length-2)+' 더 보기</button>':'');
   const box=card(p,s,labels[s.b],body);
+  box.addEventListener('click',e=>{
+   const jump=e.target.closest('[data-lensjump]');if(!jump)return;
+   const key=$('habitLens').querySelector('[data-lenskey="'+jump.dataset.lensjump+'"]');
+   if(!key)return;
+   key.click();key.focus({preventScroll:true});
+   $('habitLens').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
   const more=box.querySelector('.allTraits');
   if(more)more.onclick=()=>{box.querySelector('.matches').innerHTML=rows.join('')};
   const title=box.querySelector('h3');
@@ -79,11 +90,12 @@ const pocket=(()=>{
   $('directMap').onclick=()=>atlas.meal(p,s,labels[s.b],()=>info(i,true),true,'solo');
   $('seeFit').onclick=()=>info(i,true);
  }
- function showAddress(p,s){
+ function showAddress(p,s,departure){
   const pass=document.createElement('dialog');
   pass.id='addressPass';pass.setAttribute('aria-labelledby','signTitle');
   pass.innerHTML='<form method="dialog"><button aria-label="일본어 안내 닫기">닫기 ×</button></form><p id="signTitle">길을 물을 때 보여주세요</p><section lang="ja"><div>すみません、</div><strong>'+esc(s.name||s.b)+'</strong><div>へはどう行けばいいですか？</div><p>'+esc(p.jp)+'駅 周辺</p></section><p>실례합니다. 이 가게로 가려면 어떻게 가야 하나요?</p>';
   document.body.append(pass);pass.onclose=()=>pass.remove();pass.showModal();
+  window.addRouteTicket?.(pass,p,s,departure);
  }
  function dock(p,s,name,open,kind,door,fromExit,display,pick){
   const panel=$('viaNote');panel.replaceChildren();
@@ -118,12 +130,13 @@ const pocket=(()=>{
   }
   const detail=document.createElement('button');detail.className='localName';
   detail.innerHTML='<span lang="ja">'+esc(s.name||s.b)+'</span><b>일본어 크게</b>';
-  detail.onclick=()=>showAddress(p,s);
+  if(window.addRouteTicket)detail.lastChild.textContent='일본어 · 길카드';
+  detail.onclick=()=>showAddress(p,s,fromExit?door:null);
   box.append(detail);
   const warning=reviewed(p,s);
   if(warning){const note=document.createElement('div');note.className='routeHint';note.textContent=warning.note;box.append(note)}
   const actions=document.createElement('div');actions.className='tripActions';
-  actions.innerHTML='<button class="routeReturn">'+({same:'출발점 비교',pair:'둘의 조건',solo:'추천 근거',saved:'저장 목록',meal:'메뉴 보기'}[kind])+'</button>'+link(pano(s.ll),'거리뷰')+link(walk(routeOrigin,s),'길찾기');
+  actions.innerHTML='<button class="routeReturn">'+({lens:'취향별 역',same:'출발점 비교',pair:'둘의 조건',solo:'추천 근거',saved:'저장 목록',meal:'메뉴 보기'}[kind])+'</button>'+link(pano(s.ll),'거리뷰')+link(walk(routeOrigin,s),'길찾기');
   if(kind==='pair')actions.firstChild.id='pairBack';
   actions.firstChild.onclick=open;
   box.append(actions);
@@ -193,4 +206,3 @@ const pocket=(()=>{
  return {hero,dock};
 })();
 new ResizeObserver(()=>{const stage=document.getElementById('stage');if(stage.classList.contains('hasTicket'))stage.style.setProperty('--ticket',document.getElementById('viaNote').offsetHeight+'px')}).observe(document.getElementById('viaNote'));
-

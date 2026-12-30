@@ -56,7 +56,8 @@ def main():
     for p in web.glob('*.js'):
         subprocess.run(['node','--check',str(p)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     subprocess.run(['node','test_evidence.cjs'],check=True)
-    subprocess.run(['node','test_routes.cjs'],check=True)
+    for test in ['test_routes.cjs','test_compare.cjs','test_lens.cjs']:
+        subprocess.run(['node',test],check=True)
     guard.verify([p for p in web.rglob('*') if p.is_file()])
     print('Verified pages',len(list(web.glob('*.html'))))
 if __name__=='__main__':main()
