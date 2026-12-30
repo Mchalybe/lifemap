@@ -187,10 +187,11 @@ const atlas=(()=>{
    activeDoor=door;
    stopPick();
    const route=fromExit?{...s,m:door.m,path:door.path}:s;
-   pocket.dock(p,s,label,open,kind,door,fromExit,display,()=>startPick(p,s,d=>display(true,d)));
+   const reopen=kind==='same'?()=>compareDeparture(p,s.g,fromExit?door:null):open;
+   pocket.dock(p,s,label,reopen,kind,door,fromExit,display,()=>startPick(p,s,d=>display(true,d)));
    stage.style.setProperty('--ticket',$('viaNote').offsetHeight+'px');
    map.invalidateSize({animate:false});
-   paint({p,stops:[route]},[1],duo?limit:dinner.walk,fromExit?door:null,{label,open});
+   paint({p,stops:[route]},[1],duo?limit:dinner.walk,fromExit?door:null,{label,open:reopen});
   }
   display(startAtExit&&!!original);
   $('expand').focus({preventScroll:true});

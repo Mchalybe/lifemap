@@ -19,6 +19,7 @@ class TestRefresh(unittest.TestCase):
                 sync.aggregate(dict(week_start='2026-12-27',question=dict(slug='x'),responses=[dict(status='ok',model_id=1,entities=[dict(name=value,role='answer')])]),'x')
     def test_cache_and_failed_refresh(self):
         date='2026-12-27'
+        fault=None
         calls=[]
         class MockAPI:
             def open(self,req,timeout):
@@ -28,7 +29,12 @@ class TestRefresh(unittest.TestCase):
                     result={'runs':[dict(status='completed',week_start=date)]}
                 else:
                     row=dict(status='ok',model_id='m1',entities=[dict(role='answer',name='sample')]*2)
-                    result=dict(week_start=date,question=dict(slug=url.split('/')[-2]),responses=[row,row])
+                    slug=url.split('/')[-2]
+                    result=dict(week_start=date,question=dict(slug=slug),responses=[row,row])
+                    if fault and fault[0]==slug:
+                        if fault[1]=='timeout':raise TimeoutError
+                        if fault[1]=='stale':result['week_start']='2026-12-27'
+                        if fault[1]=='http':raise sync.urllib.error.HTTPError(url,502,'test',{},None)
                 return io.BytesIO(json.dumps({'data':result}).encode())
         with tempfile.TemporaryDirectory() as root, patch.object(sync,'ROOT',pathlib.Path(root)), patch('sync.urllib.request.build_opener',return_value=MockAPI()), patch('sync.time.sleep'):
             web=sync.ROOT/'docs'
@@ -45,6 +51,18 @@ class TestRefresh(unittest.TestCase):
             with patch.object(MockAPI,'open',side_effect=TimeoutError):
                 with self.assertRaises(TimeoutError):sync.sync(key,lambda _:None)
             self.assertEqual(old,dest.read_bytes())
+            date='2027-01-03'
+            for slug,error,expected in [('restaurant-brands-best-gyudon','timeout',TimeoutError),
+                                        ('restaurant-brands-best-general-3','http',sync.urllib.error.HTTPError),
+                                        ('restaurant-brands-best-general-3-ja','stale',ValueError)]:
+                with self.subTest(slug=slug,error=error):
+                    fault=(slug,error)
+                    with self.assertRaises(expected):sync.sync(key,lambda _:None)
+                    self.assertEqual(old,dest.read_bytes())
+                    self.assertFalse(dest.with_suffix('.js.tmp').exists())
+            fault=None
+            sync.sync(key,lambda _:None)
+            self.assertEqual(dest.read_bytes().count(date.encode()),13)
 
 
     def test_reject_missing_model(self):

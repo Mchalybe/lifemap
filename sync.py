@@ -79,30 +79,25 @@ def sync(key,status=print):
             result.append(record)
             time.sleep(.4)
         data[lang]={'run':latest,'list':result}
-    for lang in data:
-        for group in ('gyudon','burger'):
-            if cache and cache[lang].get(group):data[lang][group]=cache[lang][group]
-    if data['ja'].get('gyudon',{}).get('week')!=data['ja']['run']:
-        slug='restaurant-brands-best-gyudon'
-        try:
-            record=aggregate(fetch('questions/'+slug+'/results?language=ja'),slug)
-            if record['week']==data['ja']['run']:data['ja']['gyudon']=record
-        except (OSError,ValueError,KeyError,TypeError) as exc:
-            if isinstance(exc,urllib.error.HTTPError) and exc.code in (401,403,429,503):raise
-            status('규동 질문을 갱신하지 못해 공개 측정 주를 유지합니다.')
-    for lang,slug in [('ko','restaurant-brands-best-general-3'),('ja','restaurant-brands-best-general-3-ja')]:
-        if data[lang].get('burger',{}).get('week')==data[lang]['run']:continue
-        try:
+    # All eleven questions must be complete before replacing the last snapshot.
+    for lang,group,slug in [('ja','gyudon','restaurant-brands-best-gyudon'),
+                            ('ko','burger','restaurant-brands-best-general-3'),
+                            ('ja','burger','restaurant-brands-best-general-3-ja')]:
+        country=data[lang]
+        record=country.get(group,{})
+        if record.get('week')!=country['run'] or record.get('slug')!=slug:
+            status(lang+' · '+slug)
             time.sleep(.4)
-            result=aggregate(fetch('questions/'+slug+'/results?language='+lang),slug)
-            if result['week']==data[lang]['run']:data[lang]['burger']=result
-        except (OSError,ValueError,TypeError,KeyError) as exc:
-            if isinstance(exc,urllib.error.HTTPError) and exc.code in (401,403,429,503):raise
-            status('버거 질문은 기존 공개 자료를 사용합니다.')
+            record=aggregate(fetch('questions/'+slug+'/results?language='+lang),slug)
+            if record['week']!=country['run']:raise ValueError('측정 주 불일치')
+            country[group]=record
     from guard import check
-    for country in data.values():
-        for row in country['list']:
-            if row['week']!=country['run'] or not row['mentions'] or not row['models']:raise ValueError('집계 검증 실패')
+    for lang,country in data.items():
+        rows=[*country['list'],country['burger']]
+        if lang=='ja':rows.append(country['gyudon'])
+        for row in rows:
+            if row['week']!=country['run'] or not row['mentions'] or not all(0<n<=row['models'] for n in row['mentions'].values()):
+                raise ValueError('집계 검증 실패')
     encoded=json.dumps(data,ensure_ascii=False)
     if key in encoded:raise ValueError('응답에 인증 정보가 포함되어 저장을 중단했습니다.')
     check('feed.js',encoded.encode())

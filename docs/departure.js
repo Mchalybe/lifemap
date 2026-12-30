@@ -3,7 +3,8 @@ function gateLabel(d){
  if(d.manual)return '직접 지정';
  if(d.unnamed)return d.code+' 후보';
  const ko={東口:'동쪽',西口:'서쪽',南口:'남쪽',北口:'북쪽',中央口:'중앙',正面口:'정면'};
- return (ko[d.code]||d.code)+(/^\d+$/.test(d.code)?'번 출구':' 출구');
+ const code=String(d.code).normalize('NFKC');
+ return (ko[code]||code)+(/^\d+$/.test(code)?'번 출구':' 출구');
 }
 function departureInfo(p,s,door,fromExit,pick,change){
  const menu=document.createElement('div');menu.className='gateMenu';

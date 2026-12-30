@@ -57,7 +57,7 @@ function sameStartOptions(p,i,d,net){
 }
 function gateChoices(p) {
  const unique=new Map();
- for(const gate of [...p.exits,...(window.STATION_GATES?.[p.title]||[])]){
+ for(const gate of [...(p.exits||[]),...(window.STATION_GATES?.[p.title]||[])]){
   if(gate.ll&&gate.ref&&!unique.has(gate.ref))unique.set(gate.ref,gate);
  }
  return Array.from(unique.values());
@@ -90,7 +90,7 @@ async function compareDeparture(p,i,d){
   const trade=better?(better.door.m===rows[0].door.m?'같은 거리의 ': (better.door.m-rows[0].door.m)+'m 더 걸어 ')+labels[better.s.b]+'에 가면 취향이 '+(better.hits-rows[0].hits)+'개 더 맞아요.':'';
   const msg=best&&best!==rows[0]?'가장 가까운 곳에서 '+(best.door.m-rows[0].door.m)+'m 더 걸으면 '+labels[best.s.b]+'에서 조건을 모두 충족해요.':
     best?'가장 가까운 '+labels[best.s.b]+'에서 조건을 모두 충족해요.':trade|| (within.length?'도보 한도 안에 모든 조건이 맞는 곳은 없어요.':'모든 후보가 도보 한도를 넘어요.');
-  show(prompt,'<div id="walkChoices"><p>'+esc(p.title)+'역 · '+esc(gateLabel(d))+' 기준</p><strong>'+esc(why[i].length?msg:'가까운 순으로 비교했어요.')+'</strong>'+
+  show(prompt,'<div id="walkChoices"><p>'+esc(p.title)+'역 · '+esc(gateLabel(d))+' 기준 · 예상 거리</p><strong>'+esc(why[i].length?msg:'가까운 순으로 비교했어요.')+'</strong>'+
   (live?'<small>'+link(questionURL('ja',i),'출처: GenRank.com 일본')+' · 측정 주 '+esc(live.ja.list[i].week)+'</small>':'')+
   rows.map(({s,door,hits,signal},k)=>'<button data-walkchoice="'+k+'"><b>'+esc(labels[s.b])+'</b><b>'+door.m+'m · 약 '+Math.ceil(door.m/75)+'분</b><span>'+
   (door.m>limit*75?'희망 거리 초과 · ':'')+(why[i].length?'조건 '+hits+'/'+why[i].length+' · ':'')+(live?'AI 언급 '+signal.n+'/'+live.ja.list[i].models:'')+'</span><small>'+walkDescription(p,s,door)+'</small></button>').join('')+

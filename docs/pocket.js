@@ -73,7 +73,7 @@ const pocket=(()=>{
   box.append(actions);root.append(box);refresh();
   if(s.door||gateChoices(p).length){
    const quick=document.createElement('button');quick.className='startCompare';
-   quick.textContent=!s.door?'내 출구에서 가까운 매장 비교 ›':gateLabel(s.door)+(s.door.unnamed?'':' 후보')+'부터 '+s.door.m+'m · 다른 매장 비교 ›';
+   quick.textContent=!s.door?'내 출구에서 가까운 매장 비교 ›':gateLabel(s.door)+(s.door.unnamed?'':' 후보')+'에서 가까운 매장 비교 ›';
    quick.onclick=()=>compareDeparture(p,i,s.door);box.append(quick);
   }
   $('directMap').onclick=()=>atlas.meal(p,s,labels[s.b],()=>info(i,true),true,'solo');
