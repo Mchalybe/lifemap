@@ -27,7 +27,6 @@ function reachBanner(i){
  renderLens(i);
  if(live){
   $('status').innerHTML=originLinks(i)+(window.SYNC_ERROR?' · 갱신 실패 · 마지막 정상 자료를 표시해요.':'');
-  $('evidence').innerHTML=originLinks(i)+' · <a href="guide.html">전체 질문</a>';
  }
  el.hidden=!d;
  if(!d)return;
@@ -83,6 +82,23 @@ function coverageGap(i, area, mins) {
 function originLinks(i){
  if(!live)return '측정 자료 없음 · 거리와 메뉴만 비교해요.';
  return '출처: '+link(questionURL('ja',i),'GenRank.com 일본')+' '+esc(live.ja.list[i].week)+' · '+link(questionURL('ko',i),'한국')+' '+esc(live.ko.list[i].week)+' · <a href="measurements.html#'+ids[i]+'">집계 보기</a>';
+}
+// The weekly comparison spans every active category, independently of the open tab.
+function weeklyLinks(){
+ if(!live||!sum())return '';
+ const categories=['카페','편의점','잡화','뷰티'];
+ const lines=['ja','ko'].map(lang=>{
+  const country=lang==='ko'?'한국':'일본';
+  const selected=categories.flatMap((label,i)=>f[i]?[i]:[]);
+  const byWeek=new Map();
+  for(const i of selected){
+   const week=live[lang].list[i].week;
+   if(!byWeek.has(week))byWeek.set(week,[]);
+   byWeek.get(week).push('<a href="'+questionURL(lang,i)+'" aria-label="'+country+' '+categories[i]+' 질문 원문" target="_blank" rel="noopener noreferrer">'+categories[i]+'</a>');
+  }
+  return [...byWeek].map(([week,links])=>country+' '+esc(week)+'　'+links.join(' · ')).join('<br>');
+ });
+ return '<small class="weeklySources">출처: GenRank.com · 측정 주<br>'+lines.join('<br>')+'</small>';
 }
 function proofPanel(i,mins){
  const report=coverageGap(i,city,mins);

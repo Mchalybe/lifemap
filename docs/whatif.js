@@ -36,5 +36,5 @@ function evidenceDifference(){
  }).length;
  const relaxed=citiesHere.filter(p=>score(p,false).kept===sum()).length;
  const filtering=topOnly?'최다 언급 제한을 풀었을 때 · ':'';
- return '<div class="cityFinding"><b>'+filtering+city+' '+citiesHere.length+'개 역 비교</b><p>취향과 시간을 모두 지키는 역은 '+relaxed+'곳, AI 언급 기준까지 충족하는 역은 '+exact+'곳이에요.</p><button data-explain="true">언급 수와 측정 주 확인 ›</button></div>';
+ return '<div class="cityFinding"><b>'+filtering+city+' '+citiesHere.length+'개 역 비교</b><p>취향과 시간을 모두 지키는 역은 '+relaxed+'곳, AI 언급 기준까지 충족하는 역은 '+exact+'곳이에요.</p><button data-explain="true">내 방문별 근거 보기 ›</button>'+weeklyLinks()+'</div>';
 }

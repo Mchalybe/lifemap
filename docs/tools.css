@@ -1,0 +1,44 @@
+#travelKit{margin:28px 0 16px;color:#103b38;word-break:keep-all}
+.kitTop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.kitTop h2{font-size:22px;letter-spacing:-.05em;margin:0}
+#anotherStation{font-size:14px;color:#165c51;background:transparent;min-height:44px;font-weight:700}
+#travelKit .kit{display:block;background:#fffef9;border:1px solid #d6ded6;border-radius:18px;overflow:clip;margin:0 0 8px;scroll-margin-top:12px}
+#travelKit .kit>summary,#walkLegend>summary,#moreGuide>summary{display:flex;align-items:center;gap:14px;cursor:pointer;list-style:none;background:none;color:#133e38;border:0;padding:16px 20px;min-height:44px;letter-spacing:-.02em;font-size:17px;line-height:1.4;font-weight:700}
+#travelKit .kit>summary::-webkit-details-marker,#walkLegend>summary::-webkit-details-marker,#moreGuide>summary::-webkit-details-marker{display:none}
+#travelKit .kit>summary:hover,#travelKit .kit[open]>summary{background:#edf5ed}
+.kit>summary svg{width:26px;height:26px;flex-shrink:0;stroke:#126153;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.kit>summary small{display:block;font-size:14px;color:#47635f;font-weight:500;line-height:1.5;margin-top:3px}
+#travelKit .kit>summary:after,#walkLegend>summary:after,#moreGuide>summary:after{content:'';width:8px;height:8px;flex-shrink:0;margin:-4px 5px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#travelKit .kit[open]>summary:after,#walkLegend[open]>summary:after,#moreGuide[open]>summary:after{transform:rotate(225deg);margin-top:5px}
+#travelKit .kit>.panel,#travelKit #ledger{border:0;border-radius:0;margin:0;padding:22px;background:none;box-shadow:none}
+#travelKit .kit>.panel h2,#tourTitle{font-size:20px;letter-spacing:-.04em}
+#ledger #meter,#ledger #story,#ledger #weekly{margin:12px 0;border-radius:14px;overflow:hidden}
+#ledger #meter button{padding:10px 6px;min-height:48px}
+#travelKit .line{line-height:1.45}
+#travelKit .kicker{display:none}
+#travelKit #ranks{max-height:320px;overflow-y:auto;scrollbar-color:#94b3a6 #f0f5ee}
+#travelKit #compare{border-top:1px solid #d6ded6}
+#travelKit #compare .row{flex-wrap:wrap;gap:10px}
+#travelKit #versus{max-width:100%;min-width:0;min-height:44px;font-size:16px}
+#walkLegend>summary,#moreGuide>summary{font-size:14px;padding:12px 18px}
+#walkLegend .note{padding:0 18px 12px;margin:0;font-size:14px;line-height:1.65}
+#moreGuide{margin:4px 0 12px}
+#moreGuide>summary{padding-inline:4px;color:#365651}
+#travelKit summary:focus-visible,#moreGuide summary:focus-visible,#walkLegend summary:focus-visible{outline:3px solid #cc4d25;outline-offset:-4px}
+@media(min-width:820px){.kit>summary span{display:flex;align-items:center;gap:28px}.kit>summary small{margin:0}#travelKit .kit>summary{padding:18px 26px}}
+@media(max-width:540px){#travelKit .kit>summary{padding:14px;gap:11px;font-size:16px}.kit>summary small{font-size:13px}.kit>summary svg{width:23px;height:23px}#travelKit .kit>.panel,#travelKit #ledger{padding:16px 12px}#travelKit #meter{font-size:12px}#travelKit .line{font-size:13px;overflow-wrap:anywhere;word-break:normal}#travelKit #ranks{max-height:265px}}
+
+.counts time{white-space:nowrap}
+.workspace #results .stop[hidden],#otherStops[hidden]{display:none}
+#otherStops{display:block;width:calc(100% - 30px);margin:0 15px 10px;min-height:44px;border:1px solid #c0dbd0;background:#f0f7f1;color:#164f45;font-size:14px;font-weight:700;border-radius:12px}
+#otherStops:hover{background:#dbefe5}
+#travelKit .kit>summary>span{color:#103b38}#travelKit .kit>summary>span:after{content:none}
+
+#rankKit #ranks{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+#rankKit .choice{min-width:0;overflow-wrap:anywhere}
+#rankKit .choice>span{min-width:0}
+#rankKit .choice>b{flex:none}
+#ledger #evidence{margin:0 0 14px;padding:0;text-align:left}
+#ledger #evidence:empty{display:none}
+#rankSources:empty{display:none}
+.workspace #results .stop time{white-space:nowrap}

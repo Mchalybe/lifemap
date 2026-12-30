@@ -28,16 +28,20 @@ const mealProfiles=[
  ['맥도날드','버거',700,['치즈']],['김밥천국','만두',500,['군만두']],['한솥 · 소불고기','덮밥',500,['밥','소고기']]
 ];
 const foodSignals={
- '덮밥':{id:'gyudon',slug:'restaurant-brands-best-gyudon',label:'규동',values:{'すき家':5,'吉野家':5,'松屋':5,'なか卯':1}},
- '버거':{id:'burger',slug:'restaurant-brands-best-general-3-ja',label:'버거',values:{'モスバーガー':6,'マクドナルド':5,'ケンタッキーフライドチキン':1,'ゼッテリア':1}}
+ '덮밥':{id:'gyudon',slug:'restaurant-brands-best-gyudon',label:'규동',brands:['すき家','吉野家','松屋','なか卯']},
+ '버거':{id:'burger',slug:'restaurant-brands-best-general-3-ja',label:'버거',brands:['モスバーガー','マクドナルド','ケンタッキーフライドチキン','ゼッテリア']}
 };
-function foodSignal(b){
- const config=Object.values(foodSignals).find(x=>b in x.values);
+function foodRecord(config,lang='ja'){
  if(!config)return null;
- const row=window.FEED?.ja?.[config.id];
- const valid=row?.slug===config.slug&&row.models>0&&row.week&&row.mentions;
- const n=valid?Math.max(row.mentions[b]||0,row.mentions[b+'（ZETTERIA）']||0):config.values[b];
- return {n,total:valid?row.models:6,week:valid?row.week:'2026-11-29',source:valid?'API':'공개 표본',label:config.label,url:'https://www.genrank.com/ja-jp/q/'+config.slug};
+ const country=window.FEED?.[lang],row=country?.[config.id];
+ return row?.slug===config.slug&&row.models>0&&row.week&&row.week===country.run&&row.mentions?row:null;
+}
+function foodSignal(b){
+ const config=Object.values(foodSignals).find(x=>x.brands.includes(b));
+ const row=foodRecord(config);
+ if(!row)return null;
+ const n=Math.max(row.mentions[b]||0,row.mentions[b+'（ZETTERIA）']||0);
+ return {n,total:row.models,week:row.week,label:config.label,url:'https://www.genrank.com/ja-jp/q/'+config.slug};
 }
 function foodPrice(d,people){return d[3]==null?'가격 미확인':cash(d[3]*people)+(['맥도날드','사이제리야','젯테리아'].includes(d[0])?'부터':'')}
 function traitOptions(kind){
@@ -47,7 +51,8 @@ function flavorHits(b,pref){return (pref.tags||[]).filter(t=>mealTraits[b]?.incl
 function mealInsight(p,pref){
  const config=foodSignals[pref.kind]||(pref.kind==='전체'?foodSignals['덮밥']:null);
  if(!config)return '';
- const rows=Object.keys(config.values).map(b=>({b,ai:foodSignal(b),s:window.MEALS[p.title]?.find(s=>s.b===b)})).sort((a,b)=>b.ai.n-a.ai.n||(a.s?.m??Infinity)-(b.s?.m??Infinity));
+ if(!foodRecord(config))return '<small>'+config.label+' 집계를 읽지 못해 AI 비교를 쉬고 있어요. <a href="measurements.html#'+config.slug+'">저장 집계 확인</a></small>';
+ const rows=config.brands.map(b=>({b,ai:foodSignal(b),s:window.MEALS[p.title]?.find(s=>s.b===b)})).sort((a,b)=>b.ai.n-a.ai.n||(a.s?.m??Infinity)-(b.s?.m??Infinity));
  const ai=rows[0].ai;
  const within=rows.filter(r=>r.s&&!reviewed(p,r.s)?.indoor&&r.s.m<=pref.walk*75);
  const nearest=within.slice().sort((a,b)=>a.s.m-b.s.m)[0];
@@ -58,11 +63,11 @@ function mealInsight(p,pref){
   const close=rows.filter(r=>window.MEALS[q.title]?.some(s=>s.b===r.b&&!reviewed(q,s)?.indoor&&s.m<=pref.walk*75));
   return close.length&&close.every(r=>r.ai.n<ai.n);
  });
- const ko=mealProfiles[pref.profile]?.[0],kr=window.FEED?.ko?.burger;
- const base=kr?.models?kr.mentions?.[ko]:({'맘스터치':23,'롯데리아':16})[ko];
+ const ko=mealProfiles[pref.profile]?.[0],kr=foodRecord({id:'burger',slug:'restaurant-brands-best-general-3'},'ko');
+ const base=kr?.mentions[ko];
  return '<details class="mealProof"><summary>'+ai.label+' · AI 언급과 예상 거리 비교</summary><p>'+insight+'</p>'+
  rows.map(({b,s,ai})=>'<div><span>'+diningMenus[b][0]+' · '+ai.n+'/'+ai.total+'</span><b>'+(s?reviewed(p,s)?.indoor?'시간 미확인':s.m+'m':'미확인')+'</b></div>').join('')+
  '<p>'+p.city+' '+area.length+'개 역 중 '+uncovered.length+'곳은 최다 언급 체인만 고르면 '+pref.walk+'분 안의 다른 후보를 놓쳐요.</p>'+
- (base&&pref.kind==='버거'?'<p>한국 '+esc(ko)+' · '+base+'/'+(kr?.models||24)+' '+link('https://www.genrank.com/ko-kr/q/restaurant-brands-best-general-3','한국 질문')+' '+esc(kr?.week||'2026-12-27')+' · '+(kr?.models?'API 집계':'공개 표본 응답 수')+'</p>':'')+
- '<small>'+link(ai.url,'출처: GenRank.com')+' · '+esc(ai.week)+' '+ai.source+' · <a href="measurements.html#'+config.slug+'">집계 보기</a><br>지도에 연결한 체인 기준. 일본 질문의 AI 언급은 체인 단위이며 이 메뉴의 평가가 아니에요. 국가별 질문과 집계 단위가 달라요.</small></details>';
+ (base&&pref.kind==='버거'?'<p>한국 '+esc(ko)+' · '+base+'/'+kr.models+' '+link('https://www.genrank.com/ko-kr/q/'+kr.slug,'한국 질문')+' '+esc(kr.week)+'</p>':'')+
+ '<small>'+link(ai.url,'출처: GenRank.com 일본')+' · 측정 주 '+esc(ai.week)+' · <a href="measurements.html#'+config.slug+'">집계 보기</a><br>지도에 연결한 체인 기준. 일본 질문의 AI 언급은 체인 단위이며 이 메뉴의 평가가 아니에요. 국가별 질문과 집계 단위가 달라요.</small></details>';
 }

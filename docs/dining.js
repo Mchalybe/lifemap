@@ -24,7 +24,6 @@ function approachNote(q,s){
  if(!r)return '';
  return '<aside class="approach">'+esc(r.note)+(r.url?' '+link(r.url,'안내 확인 ↗'):'')+'<details><summary>경로 오차 확인</summary>역 대표점에서 직선 '+r.direct+'m, 보행망 우회 '+r.distance+'m입니다. 역과 길 사이 '+r.stationGap+'m, 길과 매장 사이 '+r.shopGap+'m는 추정 연결입니다.'+(r.edgeModel!==r.distance?' 길 중간에 연결하면 '+r.edgeModel+'m로 달라져요.':'')+' 실제 출구와 층간 이동은 확인이 필요해요.</details></aside>';
 }
-const bowlSource='https://www.genrank.com/ja-jp/q/restaurant-brands-best-gyudon';
 const foodDefaults={kind:'전체',cap:700,people:1,order:'취향순',walk:5,tags:[],profile:0};
 let dinner={...foodDefaults};
 try{
@@ -63,7 +62,7 @@ function openDinner(){
  $('mealKinds').innerHTML=kinds.map(v=>btn('kind',v,v,dinner.kind===v)).join('');
  function draw(){
   const aiOpt=$('mealFields').querySelector('[value="AI 언급순"]');
-  aiOpt.disabled=!foodSignals[dinner.kind];
+  aiOpt.disabled=!foodRecord(foodSignals[dinner.kind]);
   if(aiOpt.disabled&&dinner.order==='AI 언급순')dinner.order='취향순';
   aiOpt.parentElement.value=dinner.order;
   $('mealTags').innerHTML=(dinner.kind==='전체'?'':'<b>좋아하는 이유</b>'+traitOptions(dinner.kind).map(t=>btn('flavor',t,(dinner.tags.includes(t)?'✓ ':'')+t,dinner.tags.includes(t))).join(''));
@@ -71,13 +70,13 @@ function openDinner(){
   const local=results.filter(r=>r.tier===0);
   const best=local[0],cheap=local.slice().sort((a,b)=>a.dish[3]-b.dish[3]||a.s.m-b.s.m)[0];
   let comparison='';
-  if(best&&foodSignals[dinner.kind]){
+  if(best?.ai&&foodSignals[dinner.kind]){
    const leader=local.slice().sort((a,b)=>b.ai.n-a.ai.n||a.s.m-b.s.m)[0];
    const other=leader!==best?leader:cheap!==best?cheap:local.find(r=>r!==best);
    if(other){
     const gap=(best.dish[3]-other.dish[3])*dinner.people,walkGap=best.s.m-other.s.m;
     const price=gap?cash(Math.abs(gap))+(gap>0?' 비싸요':' 저렴해요'):'표시가가 같아요';
-    comparison='<div class="foodTrade"><b>'+best.dish[0]+'와 '+other.dish[0]+' 중 고른다면?</b><p>'+best.dish[0]+' 쪽이 '+(walkGap?Math.abs(walkGap)+'m '+(walkGap>0?'멀고':'가깝고'):'같은 거리이고')+' '+dinner.people+'인 기준 '+price+'.</p><small>'+link(best.ai.url,'GenRank.com '+best.ai.label)+' · '+esc(best.ai.week)+' '+best.ai.source+'<br>'+best.dish[0]+' '+best.ai.n+'/'+best.ai.total+'　'+other.dish[0]+' '+other.ai.n+'/'+other.ai.total+'</small></div>';
+    comparison='<div class="foodTrade"><b>'+best.dish[0]+'와 '+other.dish[0]+' 중 고른다면?</b><p>'+best.dish[0]+' 쪽이 '+(walkGap?Math.abs(walkGap)+'m '+(walkGap>0?'멀고':'가깝고'):'같은 거리이고')+' '+dinner.people+'인 기준 '+price+'.</p><small>'+link(best.ai.url,'출처: GenRank.com '+best.ai.label)+' · 측정 주 '+esc(best.ai.week)+'<br>'+best.dish[0]+' '+best.ai.n+'/'+best.ai.total+'　'+other.dish[0]+' '+other.ai.n+'/'+other.ai.total+'</small></div>';
    }
   }
   $('mealInsight').innerHTML=comparison+mealInsight(here,dinner);
@@ -104,7 +103,7 @@ function openDinner(){
    return '<article class="eat">'+(cond.length?'<small class="mealFlag">'+cond.join(' · ')+'</small>':'')+
     '<div><b>'+chain+'</b><strong>'+foodPrice(d,dinner.people)+'</strong></div><div><span>'+title+' × '+dinner.people+'</span><span>'+approach(q,s)+'</span></div>'+approachNote(q,s)+
     (dinner.tags.length?'<p class="foodFit">'+hits.length+'/'+dinner.tags.length+' 일치 · '+(hits.join(' · ')||'선택한 특징 미확인')+(hits.length<dinner.tags.length?' / 미확인 '+dinner.tags.filter(t=>!hits.includes(t)).join(' · '):'')+'</p>':'')+
-    (ai?'<small>'+link(ai.url,'GenRank.com '+ai.label)+' '+ai.n+'/'+ai.total+' · '+esc(ai.week)+' '+ai.source+'</small>':'')+
+    (ai?'<small>'+link(ai.url,'출처: GenRank.com '+ai.label)+' '+ai.n+'/'+ai.total+' · '+esc(ai.week)+'</small>':'')+
     '<small>'+esc(s.name)+' · '+link(url,url.includes('tabelog.com')?'지점 메뉴':'메뉴 자료')+' · '+link('https://www.openstreetmap.org/'+s.ref,'지점')+'</small>'+
     '<details class="sayFood"><summary>일본어 주문표</summary><p lang="ja">'+phrase+'</p><button data-mealfile="'+k+'">주문표와 길 저장 ↓</button></details>'+
     '<div><button data-eat="'+k+'">지도에 경로 표시</button>'+link(pano(s.ll),'거리뷰')+link(walk(q,s),'길찾기')+'</div></article>';

@@ -6,8 +6,42 @@ function quickProfile(i,b){
  if(!f[i])f[i]=1;
  render();
 }
+// Narrow screens show the chosen category first. Keep every source with its shop.
+function focusStops(i){
+ const list=$('results'),toggle=$('otherStops');
+ const rows=Array.from(list.querySelectorAll('.stop'));
+ const active=list.querySelector('[data-store="'+i+'"]')?.closest('.stop');
+ const narrow=matchMedia('(max-width:640px)');
+ const identity=current.p.title+'|'+i;
+ if(toggle.dataset.owner!==identity){
+  toggle.dataset.owner=identity;
+  toggle.setAttribute('aria-expanded','false');
+ }
+ function update(){
+  const compact=narrow.matches&&active&&rows.length>1;
+  const expanded=toggle.getAttribute('aria-expanded')==='true';
+  toggle.hidden=!compact;
+  for(const row of rows)row.hidden=!!compact&&!expanded&&row!==active;
+  if(compact){
+   list.prepend(active);
+   toggle.textContent=expanded?'다른 업종 접기 ↑':'다른 '+(rows.length-1)+'개 업종도 보기 ↓';
+  }else{
+   rows.sort((a,b)=>Number(a.querySelector('[data-store]').dataset.store)-Number(b.querySelector('[data-store]').dataset.store));
+   list.append(...rows);
+  }
+ }
+ toggle.onclick=()=>{
+  const expanded=toggle.getAttribute('aria-expanded')==='true';
+  toggle.setAttribute('aria-expanded',String(!expanded));update();
+  if(expanded)active?.scrollIntoView({block:'nearest'});
+ };
+ focusStops.remove?.();
+ narrow.addEventListener('change',update);
+ focusStops.remove=()=>narrow.removeEventListener('change',update);
+ update();
+}
 function pinResult(){
- const i=activeHabit;reachBanner(i);
+ const i=activeHabit;reachBanner(i);focusStops(i);
  const s=current.stops[i];
  const brand=origin[i]||names[i],label=s?labels[s.b]:'미확인';
  const showSource=s?measurement(i,s.b):'';
@@ -98,7 +132,11 @@ function startJourney(){
  $('fastBudget').onchange=()=>{beforeTry=null;budget=+$('fastBudget').value;render()};
  $('chosenCity').onclick=()=>$('allCities').click();
  $('auto').onclick=()=>{selected='';render()};
- $('stayJump').onclick=()=>$('stays').scrollIntoView({block:'start'});
+ $('stayJump').onclick=()=>{
+  const kit=$('stayKit');kit.open=true;
+  kit.querySelector('summary').focus({preventScroll:true});
+  kit.scrollIntoView({block:'start'});
+ };
  $('myWeek').onclick=()=>{$('details').open=true;$('details').scrollIntoView({block:'start'})};
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;

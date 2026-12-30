@@ -2,8 +2,33 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const source=n=>fs.readFileSync(__dirname+'/docs/'+n+'.js','utf8');
 const window={};for (const n of ['geo','feed'])vm.runInNewContext(source(n),{window});
 const scope={window,assert};
-vm.runInNewContext(source('app').split('function prefs()')[0]+source('translate')+source('taste')+source('reach')+`
+vm.runInNewContext(source('app').split('function prefs()')[0]+source('translate')+source('taste')+source('reach')+source('flavor')+`
 assert(live);
+for(let mask=0;mask<16;mask++){
+ f=f.map((_,i)=>(mask>>i)&1);
+ const html=weeklyLinks();
+ for(const lang of ['ko','ja'])for(const i of [0,1,2,3]){
+  assert.equal(html.includes(questionURL(lang,i)),!!f[i]);
+  if(f[i])assert(html.includes(live[lang].list[i].week));
+ }
+}
+for(const config of Object.values(foodSignals)){
+ const row=live.ja[config.id];
+ for(const b of config.brands){
+  const signal=foodSignal(b);
+  assert.equal(signal.url,'https://www.genrank.com/ja-jp/q/'+row.slug);
+  assert.equal(signal.week,row.week);assert.equal(signal.total,row.models);
+  assert.equal(signal.n,Math.max(row.mentions[b]||0,row.mentions[b+'（ZETTERIA）']||0));
+ }
+ live.ja[config.id]={...row,week:'2000-01-01'};
+ assert.equal(foodSignal(config.brands[0]),null);
+ delete live.ja[config.id];
+ assert.equal(foodSignal(config.brands[0]),null);
+ live.ja[config.id]=row;
+}
+const koBurger={id:'burger',slug:'restaurant-brands-best-general-3'};
+assert.equal(foodRecord(koBurger,'ko'),live.ko.burger);
+assert.equal(foodRecord(koBurger,'ja'),null);
 for(const i of [0,1,2,3]){
  assert.equal(live.ja.list[i].slug,ids[i]);assert.equal(live.ko.list[i].slug,kq[i]);
  assert(choices[i].length>0);assert(originLinks(i).includes(questionURL('ja',i)));assert(originLinks(i).includes(questionURL('ko',i)));

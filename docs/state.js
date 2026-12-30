@@ -12,18 +12,73 @@ function restore(hash){
  return true
 }
 function remember(){
- try{localStorage.setItem('life:v2',snapshot()+(selected?'':'&auto=1'));if(location.hash)history.replaceState(null,'',snapshot())}catch{}
+ try{localStorage.setItem('life:v2',snapshot()+(selected?'':'&auto=1'));if(location.hash)history.replaceState(history.state,'',snapshot())}catch{}
+}
+// Keep only public station identities in history. Temporary pins and stays stay in memory.
+function visitorHistory(){
+ const stage=$('stage');
+ let guarding=false,returning=false;
+ const opened=()=>document.querySelector('dialog[open]:last-of-type')||document.querySelector('dialog[open]');
+ const visible=()=>opened()||stage.classList.contains('full');
+ function sync(){
+  if(returning)return;
+  if(visible()&&!guarding){
+   try{history.pushState({...history.state,lifeOverlay:true},'');guarding=true}catch{}
+  }else if(!visible()&&guarding){
+   guarding=false;
+   if(history.state?.lifeOverlay){returning=true;history.back()}
+  }
+ }
+ // Observe only dialog open/close and map expansion, including dialogs added on demand.
+ const observer=new MutationObserver(sync);
+ observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ observer.observe(stage,{attributes:true,attributeFilter:['class']});
+ window.addEventListener('popstate',event=>{
+  if(returning){
+   returning=false;
+   if(location.hash&&current)remember();
+   sync();return;
+  }
+  if(guarding){
+   guarding=false;
+   const dialog=opened();
+   if(dialog)dialog.close();
+   else if(stage.classList.contains('full'))$('expand').click();
+   sync();return;
+  }
+  const place=event.state?.lifeStation;
+  if(!place||location.hash)return;
+  const p=plots.find(q=>q.title===place.title);
+  if(!p)return;
+  city=p.city;selected=place.auto?'':p.title;beforeTry=null;
+  render();
+  requestAnimationFrame(()=>$('translated').scrollIntoView({block:'center'}));
+ });
+ return p=>{
+  if(guarding||returning||current.p===p)return;
+  try{
+   history.replaceState({lifeStation:{title:current.p.title,auto:!selected}},'');
+   history.pushState({lifeStation:{title:p.title,auto:false}},'');
+  }catch{}
+ };
 }
 function launch(){
+ const visit=visitorHistory();
  let local='';
  try{local=localStorage.getItem('life:v2')||''}catch{}
  if(!restore(location.hash)&&restore(local)&&new URLSearchParams(local.slice(1)).get('auto')==='1')selected='';if(!live)topOnly=false;
  window.addEventListener('hashchange',()=>{if(restore(location.hash))render()});
  const input=$('search'),box=$('matches');
- const clean=v=>v.normalize('NFKC').toLowerCase().replace(/ō/g,'o').replace(/ū/g,'u').replace(/[\s·._-]/g,'').replace(/(駅|역|station)$/,'');
- const items=plots.map((p,i)=>({p,i,keys:[p.title,p.jp,stationLatin[p.title]||'',p.city+p.title,p.city+p.jp,...(p.title==='닛폰바시'?['nipponbashi','니폰바시']:[])].map(clean)}));
+ const clean=v=>v.normalize('NFKC').toLowerCase().replace(/ō/g,'o').replace(/ū/g,'u').replace(/[\s·._,/・-]/g,'').replace(/(駅|역|station)$/,'');
+ const cityAlias={교토:['kyoto','京都'],후쿠오카:['fukuoka','福岡'],고베:['kobe','神戸'],사이타마:['saitama','さいたま'],욧카이치:['yokkaichi','四日市'],나하:['naha','那覇']};
+ const items=plots.map((p,i)=>{
+  const names=[p.title,p.jp,stationLatin[p.title]||'',...(p.title==='닛폰바시'?['nipponbashi','니폰바시']:[])].map(clean).filter(Boolean);
+  const cityNames=[p.city,stationLatin[p.city],plots.find(q=>q.title===p.city)?.jp,...cityAlias[p.city]||[]].filter(Boolean).map(clean);
+  return {p,i,names,cityNames,qualified:cityNames.flatMap(c=>names.map(n=>c+n))};
+ });
  let active=-1,ambiguous=false;
  input.placeholder='역 검색 · 한글, 일본어, 영어';
+ input.enterKeyHint='search';
  input.setAttribute('role','combobox');input.setAttribute('aria-controls','matches');input.setAttribute('aria-autocomplete','list');
  box.setAttribute('role','listbox');
  function hide(){active=-1;box.hidden=true;input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant')}
@@ -31,9 +86,12 @@ function launch(){
  function search(){
   const term=clean(input.value);
   const hits=[];
-  for(const {p,i,keys} of items){
-   const qualified=input.value.trim().startsWith(p.city+' ')&&keys.slice(3,5).includes(term);
-   const rank=qualified?-2:!term?(p.title===current.p.title?0:p.city===city?1:3):keys.slice(0,3).includes(term)?-1:keys.includes(term)?0:keys.some(v=>v.startsWith(term))?1:keys.some(v=>v.includes(term))?2:[p.city,provinces[p.city]||''].some(v=>v.includes(term))?3:4;
+  const prefix=clean(input.value.trim().split(/[\s,/・]+/)[0]);
+  for(const {p,i,names,cityNames,qualified} of items){
+   const explicit=prefix!==term&&cityNames.includes(prefix)&&qualified.includes(term);
+   const rank=explicit?-2:!term?(p.title===current.p.title?0:p.city===city?1:3):names.includes(term)?-1:qualified.includes(term)?0:
+    names.some(v=>v.startsWith(term))||qualified.some(v=>v.startsWith(term))?1:
+    names.some(v=>v.includes(term))?2:cityNames.some(v=>v.includes(term))||(provinces[p.city]||'').includes(term)?3:4;
    if(rank<4)hits.push({rank,p,i});
   }
   hits.sort((a,b)=>a.rank-b.rank);
@@ -43,6 +101,9 @@ function launch(){
   ambiguous=hits.length>1&&hits[0].rank===-1&&hits[1].rank===-1;
   if(ambiguous)box.insertAdjacentHTML('afterbegin','<p role="status">같은 이름의 역이 있어요. 도시를 확인하고 선택하세요.</p>');
   box.scrollTop=0;
+  if(input.getBoundingClientRect().bottom+Math.min(box.offsetHeight,170)>(window.visualViewport?.height||innerHeight)){
+   input.scrollIntoView({block:'center',behavior:'instant'});
+  }
  }
  input.oninput=input.onfocus=search;
  input.onclick=()=>{if(box.hidden)search()};
@@ -62,7 +123,7 @@ function launch(){
   const jump=e.target.closest('[data-jump]');
   if(!e.target.closest('.search')||jump)hide();
   if(jump){
-   beforeTry=null;const p=plots[jump.dataset.jump];city=p.city;selected=p.title;input.value='';input.blur();render();
+   beforeTry=null;const p=plots[jump.dataset.jump];visit(p);city=p.city;selected=p.title;input.value='';input.blur();render();
    const result=$('translated');result.tabIndex=-1;result.focus({preventScroll:true});result.scrollIntoView({block:'center'});
   }
  });
@@ -76,14 +137,14 @@ function alternatives(){
  const options=[...ranking.filter(r=>r!==current),...plots.filter(q=>q.city!==p.city).map(q=>score(q))];
  const other=options[0];
  $('summary').textContent='주 '+sum()+'회 · '+limit+'분 이내';
- $('evidence').innerHTML=originLinks(activeHabit)+' · <a href="guide.html">전체 질문</a>';
+ $('evidence').innerHTML=weeklyLinks();
  $('compare').innerHTML='<div class="row"><h2>두 역을 나란히 걸어 보면</h2><select id="versus" aria-label="비교할 역">'+options.map(r=>'<option value="'+plots.indexOf(r.p)+'">'+r.p.city+' · '+r.p.title+'역</option>').join('')+'</select></div><div id="duo"></div>';
  function table(r){
   const diff=current.kept-r.kept;
   const line=(x,y,z)=>'<div class="line"><span>'+x+'</span><b>'+y+'</b><b>'+z+'</b></div>';
   const time=(q,i)=>{const s=q.stops[i];return s?labels[s.b]+' <em class="'+(s.m>limit*75?'miss':'')+'">'+Math.ceil(s.m/75)+'분</em>':'미확인'};
   const insight=!sum()?'횟수를 선택하세요.':diff?(diff>0?p:r.p).title+'역에서 주 '+Math.abs(diff)+'회 더 조건을 충족해요.':!current.kept?'두 역 모두 조건 전체를 충족하는 방문이 없어요.':current.stops.some((s,i)=>f[i]&&!!(s&&s.m<=limit*75)!==!!(r.stops[i]&&r.stops[i].m<=limit*75))?'도보 한도 안에서 갈 수 있는 업종이 달라요.':total===r.total?'두 역의 주간 예상 거리가 같아요.':(total<r.total?p:r.p).title+'역에서 주 '+Math.abs(total-r.total).toLocaleString()+'m 덜 걸어요. 시간 내 방문의 편도 합계예요.';
-  $('duo').innerHTML='<p>'+insight+'</p>'+line('주 '+sum()+'회',p.title+'역',r.p.title+'역')+names.map((n,i)=>!f[i]?'':line(n,time(current,i),time(r,i))).join('')+line('조건 충족',current.kept+'회',r.kept+'회')+line('시간 내 방문',count+'회 · '+avg(current),r.count+'회 · '+avg(r))+'<small>시간 내 방문의 평균 편도 거리 · '+link('https://www.genrank.com/ja-jp','출처: GenRank.com')+' '+(live?.ja.run||'표본')+' · <a href="guide.html">질문별 근거</a></small>';
+  $('duo').innerHTML='<p>'+insight+'</p>'+line('주 '+sum()+'회',p.title+'역',r.p.title+'역')+names.map((n,i)=>!f[i]?'':line(n,time(current,i),time(r,i))).join('')+line('조건 충족',current.kept+'회',r.kept+'회')+line('시간 내 방문',count+'회 · '+avg(current),r.count+'회 · '+avg(r))+'<small>시간 내 방문의 평균 편도 거리</small>'+weeklyLinks();
  }
  $('versus').onchange=()=>table(options.find(r=>r.p===plots[+$('versus').value]));table(other);
 }
