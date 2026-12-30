@@ -3,7 +3,7 @@
  const info=document.createElement('dialog');
  info.id='sourceHelp';
  info.setAttribute('aria-labelledby','sourceTitle');
- info.innerHTML='<form method="dialog"><button aria-label="닫기">닫기</button></form><h2 id="sourceTitle">GenRank 원문</h2><p>원문이 열리지 않나요? 접근 제한(403)이나 요청 한도(429)가 표시되면 잠시 후 다시 시도해 주세요.</p><div></div><a>이 질문의 저장 집계 보기 →</a><button type="button">원문 주소 복사</button><input readonly hidden aria-label="원문 주소"><small role="status"></small>';
+ info.innerHTML='<form method="dialog"><button aria-label="닫기">닫기</button></form><h2 id="sourceTitle">GenRank 원문</h2><p>원문이 열리지 않나요? 접근 제한(403)이나 요청 한도(429)가 표시되면 잠시 후 다시 시도해 주세요.</p><div></div><a>이 질문의 저장 집계 보기 →</a><a class="openSource" target="_blank" rel="noopener noreferrer">출처: GenRank.com 원문 ↗</a><button type="button">원문 주소 복사</button><input readonly hidden aria-label="원문 주소"><small role="status"></small>';
  document.body.append(info);
  const input=info.querySelector('input'),note=info.querySelector('small');
  info.querySelector('button[type]').onclick=async()=>{
@@ -14,7 +14,7 @@
  backup.onclick=()=>info.close();
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');
-  if(!a||a.origin!=='https://www.genrank.com'||e.defaultPrevented)return;
+  if(!a||info.contains(a)||a.origin!=='https://www.genrank.com'||e.defaultPrevented)return;
   const m=a.pathname.match(/^\/(ko-kr|ja-jp)\/q\/([a-z0-9-]+)$/);
   if(!m)return;
   a.target='_blank';a.rel='noopener noreferrer';
@@ -31,7 +31,7 @@
     row.textContent=name+'　'+n+'/'+record.models;table.append(row);
    }
   }
-  input.value=a.origin+a.pathname;input.hidden=true;note.textContent='';
+  input.value=a.origin+a.pathname;info.querySelector('.openSource').href=input.value;input.hidden=true;note.textContent='';
   backup.href='measurements.html#'+slug;
   setTimeout(()=>{if(!info.open)info.showModal()},0);
  },true);

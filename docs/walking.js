@@ -91,9 +91,10 @@ async function compareDeparture(p,i,d){
   const msg=best&&best!==rows[0]?'가장 가까운 곳에서 '+(best.door.m-rows[0].door.m)+'m 더 걸으면 '+labels[best.s.b]+'에서 조건을 모두 충족해요.':
     best?'가장 가까운 '+labels[best.s.b]+'에서 조건을 모두 충족해요.':trade|| (within.length?'도보 한도 안에 모든 조건이 맞는 곳은 없어요.':'모든 후보가 도보 한도를 넘어요.');
   show(prompt,'<div id="walkChoices"><p>'+esc(p.title)+'역 · '+esc(gateLabel(d))+' 기준</p><strong>'+esc(why[i].length?msg:'가까운 순으로 비교했어요.')+'</strong>'+
+  (live?'<small>'+link(questionURL('ja',i),'출처: GenRank.com 일본')+' · 측정 주 '+esc(live.ja.list[i].week)+'</small>':'')+
   rows.map(({s,door,hits,signal},k)=>'<button data-walkchoice="'+k+'"><b>'+esc(labels[s.b])+'</b><b>'+door.m+'m · 약 '+Math.ceil(door.m/75)+'분</b><span>'+
   (door.m>limit*75?'희망 거리 초과 · ':'')+(why[i].length?'조건 '+hits+'/'+why[i].length+' · ':'')+(live?'AI 언급 '+signal.n+'/'+live.ja.list[i].models:'')+'</span><small>'+walkDescription(p,s,door)+'</small></button>').join('')+
-  '<p>'+originLinks(i)+'</p><small>역 대표점 주변에서 조사한 매장을 같은 출발점으로 비교해요. 1.4km 초과, 연결이 불명확하거나 우회가 큰 경로는 제외합니다. 역 내부 이동은 포함하지 않아요.</small></div>');
+  '<small>역 대표점 주변에서 조사한 매장을 같은 출발점으로 비교해요. 1.4km 초과, 연결이 불명확하거나 우회가 큰 경로는 제외합니다. 역 내부 이동은 포함하지 않아요.</small></div>');
   picker();
   $('walkChoices').onclick=e=>{
    const b=e.target.closest('[data-walkchoice]');if(!b)return;

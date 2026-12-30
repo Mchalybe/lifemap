@@ -13,3 +13,4 @@
 #sourceHelp :focus-visible{outline:3px solid #ed5a34}
 section[id]{scroll-margin-top:24px}
 section[id]:target:has(a[href*="genrank.com"]){outline:2px solid #22816b;outline-offset:6px;border-radius:8px}
+#sourceHelp a.openSource{background:white;color:#165e50;text-decoration:underline;text-underline-offset:3px;margin:0 0 6px}
