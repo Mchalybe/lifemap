@@ -29,7 +29,7 @@ const questionURL=(lang,i)=>'https://www.genrank.com/'+(lang==='ko'?'ko-kr/q/'+k
 function numbers(i,b,home=origin[i]){
  const ja=live?.ja.list[i],ko=live?.ko.list[i];
  const n=choices[i].find(c=>c.b===b)?.v||0;
- const base=ko?.mentions[home]||0;
+ const base=Number(ko?.mentions[home])||0;
  const share=n/(ja?.models||1);
  return {n,base,share,threshold:base?base/ko.models:1,met:!!live&&share>=(base?base/ko.models:1)};
 }
@@ -71,7 +71,8 @@ function measurement(i,b){
  const r=numbers(i,b),home=origin[i],k=live.ko.list[i],j=live.ja.list[i];
  return '<small class="counts">출처: GenRank.com　'+
  (r.base?link(questionURL('ko',i),home+' '+r.base+'/'+k.models)+' '+esc(k.week)+' → ':'')+
- link(questionURL('ja',i),labels[b]+' '+r.n+'/'+j.models)+' '+esc(j.week)+'</small>';
+ link(questionURL('ja',i),labels[b]+' '+r.n+'/'+j.models)+' '+esc(j.week)+'</small>'+
+ (home&&!r.base?'<small>'+link(questionURL('ko',i),home+' · 한국 질문에서 언급 미확인')+' '+esc(k.week)+'</small>':'');
 }
 function compareAI(r){
  if(!live||!sum())return '';
@@ -94,4 +95,23 @@ function compareAI(r){
 }
 function sourceNote(){
  return '<p>한국과 일본 질문별로 해당 브랜드를 언급한 AI 수를 정상 응답 AI 수로 나눠요. 같은 모델은 표기당 한 번 세고 별칭은 최대 단일 표기 수를 써요.</p><p>일본 후보의 언급 비율이 한국 단골 이상이면 기준 충족으로 봅니다. 단골을 지정하지 않으면 전원 언급이 기준이에요. 질문과 참여 모델이 달라 직접적인 품질 비교는 할 수 없어요.</p><p>도보 한도 안에서 커피 예산, 일치하는 조건 수, 같은 체인, 언급 기준 충족 여부 순으로 봐요. 기준 미달끼리는 높은 언급 비율을 우선하고 나머지 동점은 가까운 매장을 골라요. 언급 수는 맛이나 품질을 설명하지 않아요.</p>';
+}
+
+function decisionTrace(i,selectedStore){
+ if(!live)return '';
+ const row=live.ja.list[i],m=choices[i][0]?.v;
+ const options=current.p.opts.filter(o=>o.g===i&&choices[i].some(c=>c.b===o.b));
+ const lead=options.filter(o=>numbers(i,o.b).n===m).sort((a,b)=>a.m-b.m)[0];
+ const s=selectedStore,match=evaluate(i,s),ref=lead&&evaluate(i,lead);
+ const reason=locks[i]?'직접 지정한 체인이에요.':topOnly?'최다 언급 체인으로 제한했어요.':
+ !lead?'최다 언급 체인은 역 주변 표본에서 찾지 못했어요.':
+ lead.b===s.b?'최다 언급 체인이 이번 선택과 같아요.':
+ lead.m>limit*75&&s.m<=limit*75?'최다 언급 후보는 도보 한도를 넘어요.':
+ ref.budgetMiss&&!match.budgetMiss?'한 잔 예산을 우선했어요.':
+ match.hits>ref.hits?'취향 조건이 '+(match.hits-ref.hits)+'개 더 맞아요.':
+ match.same&&!ref.same?'한국에서도 다니던 체인이에요.':
+ s.m<lead.m?'역에서 '+(lead.m-s.m)+'m 더 가까워요.':'메뉴 확인 여부와 취향, AI 언급 기준을 함께 적용했어요.';
+ return '<details class="proofPanel"><summary>왜 '+esc(labels[s.b])+'일까요?</summary><p>'+reason+'</p>'+
+ (lead&&s.b!==lead.b?'<p>최다 언급 중 최단 거리 · '+esc(labels[lead.b])+' '+m+'/'+row.models+' · '+lead.m+'m<br>내 후보 · '+esc(labels[s.b])+' '+match.signal.n+'/'+row.models+' · '+s.m+'m</p>':'')+
+ '<small>'+originLinks(i)+'</small><small>AI 언급 수는 질문별 정상 응답 기준이며 매장 평점과 달라요.</small></details>';
 }

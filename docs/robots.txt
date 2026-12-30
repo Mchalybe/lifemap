@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://mchalybe.github.io/lifemap/sitemap.xml

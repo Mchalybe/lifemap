@@ -67,7 +67,7 @@ function info(i,store=false){
  const s=current.stops[i],e=live?.ko.list[i],j=live?.ja.list[i];
  const mo=e?Object.entries(e.mentions).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([b,c])=>esc(b)+' '+c+'/'+e.models).join(', '):'';
  let body=store&&s?'<div class="tour">'+link(pano(s.ll),'매장 주변 거리뷰')+link(walk(current.p,s),'역에서 걷기')+'</div><small>가장 가까운 촬영 위치가 열려요. 실내·다른 도로가 보이거나 사진이 없을 수 있어요.</small>'+'<p>'+esc(s.name)+' · 약 '+s.m+'m<br>'+link('https://www.openstreetmap.org/'+s.ref,'지도에서 점포 확인')+' · '+(window.BRANCHES[s.ref]?'공식 정보 확인 가능':'영업시간 미확인')+'</p>':'';
- if(s)body+='<p>'+explain(i,s.b)+measurement(i,s.b)+'</p>';
+ if(s)body+='<p>'+explain(i,s.b)+measurement(i,s.b)+'</p>'+decisionTrace(i,s);
  if(s&&store&&window.BRANCHES[s.ref]){
   const [note,src]=window.BRANCHES[s.ref];body+='<p>'+esc(note)+'<br>'+link(src,'공식 영업시간·휴무 확인')+'</p>';
  }
@@ -87,7 +87,7 @@ $('items').innerHTML=goods.map(([k,j,n],i)=>'<div class="cartitem"><input id="it
 function cart(){return goods.filter((_,i)=>$('item'+i).checked).map(([k,j,n])=>j+' · JAN '+n)}
 $('card').onclick=()=>show('쇼핑 메모',cart().length?'<p class="jp">この商品はありますか？</p>'+cart().map(s=>'<p>'+s+'</p>').join('')+'<button class="solid" id="saveJa">일본어 목록 저장 ↓</button>':'상품을 먼저 골라 주세요.');
 $('save').onclick=()=>download('생활번역기-'+current.p.title+'.txt',[city+' '+current.p.title+'역 · 편도 '+limit+'분 안에 주 '+current.count+'/'+sum()+'회',...current.stops.map((s,i)=>!f[i]?'':(origin[i]||names[i])+' 주 '+f[i]+(why[i].length?' · '+why[i].map(k=>reasons[i][k]).join(', ')+' ':'')+'회 '+(!i&&s?drinks[drink]+' '+orderText(s.b)+' ':'')+(s?labels[s.b]+' '+s.b+' '+s.m+'m '+(s.door?' 출구 후보 '+s.door.code+' '+s.door.m+'m '+walk({center:s.door.ll},s)+' ':'')+s.name+' '+explain(i,s.b)+' '+fact(s.b)[1]+' '+fact(s.b)[2]+' 거리뷰 '+pano(s.ll)+' 길찾기 '+walk(current.p,s)+' https://www.openstreetmap.org/'+s.ref:'매장 미확인')+' https://www.genrank.com/ja-jp/q/'+ids[i]),'지점 영업과 재고는 미확인, 역 대표점 기준 추정치','출처: GenRank.com 일본 '+(live?live.ja.run:'2026.12')+' / © OpenStreetMap contributors https://www.openstreetmap.org/copyright','この商品はありますか？',...cart()].join('\n'));
-$('about').onclick=()=>show('이 숫자를 읽는 법','<p>'+esc($('status').textContent)+' · '+link('https://www.genrank.com/ja-jp','출처: GenRank.com')+'</p>'+sourceNote()+'<p>생활 항목을 눌러 한일 질문과 일본 후보를 확인하세요. '+(live?'API에서 확인한 일본 후보 중 지도 별칭을 연결한 체인만 사용합니다. 공동 최다 언급은 모두 포함해요.  취향 조건은 우선순위이며 필수 조건은 아니에요. 별칭이 여러 개면 가장 큰 단일 표기 언급 수를 사용해요.':'이 버전은 사람이 확인한 공개 질문 표본입니다. 실제 API 연결은 Connect-GenRank.cmd에서 진행합니다.')+'</p><h3>거리 기준</h3><p>역 대표 위치에서 매장까지 보행로 표본을 따라 분당 75m로 계산합니다. 거리 기준을 충족하는 방문 횟수를 합산합니다. 각 방문은 독립적이며 신호 대기, 건물 출입구와 층간 이동을 반영하지 못합니다. 1,400m 밖이나 지도 누락은 미확인 처리합니다.</p><p>지도 기준 2026.12.29 · 대표 역 주변 51개 구역을 조사했습니다. 출구 경로는 역과 연결된 번호 표기 출입구 중 짧은 경로를 별도로 계산한 값으로, 역 내부 이동은 제외합니다. 수집 범위와 도로의 연결 상태에 따라 비교 결과가 달라집니다. 실제 길 찾기용이 아닙니다.</p><p>© OpenStreetMap contributors · <a href="geo.js" download>가공 데이터 받기</a> · '+link('https://www.openstreetmap.org/copyright','ODbL')+'</p>');
+$('about').onclick=()=>show('이 숫자를 읽는 법','<p>'+originLinks(activeHabit)+'</p>'+sourceNote()+'<p>생활 항목을 눌러 한일 질문과 일본 후보를 확인하세요. '+(live?'API에서 확인한 일본 후보 중 지도 별칭을 연결한 체인만 사용합니다. 공동 최다 언급은 모두 포함해요.  취향 조건은 우선순위이며 필수 조건은 아니에요. 별칭이 여러 개면 가장 큰 단일 표기 언급 수를 사용해요.':'이 버전은 사람이 확인한 공개 질문 표본입니다. 실제 API 연결은 Connect-GenRank.cmd에서 진행합니다.')+'</p><h3>거리 기준</h3><p>역 대표 위치에서 매장까지 보행로 표본을 따라 분당 75m로 계산합니다. 거리 기준을 충족하는 방문 횟수를 합산합니다. 각 방문은 독립적이며 신호 대기, 건물 출입구와 층간 이동을 반영하지 못합니다. 1,400m 밖이나 지도 누락은 미확인 처리합니다.</p><p>지도 기준 2026.12.29 · 대표 역 주변 51개 구역을 조사했습니다. 출구 경로는 역과 연결된 번호 표기 출입구 중 짧은 경로를 별도로 계산한 값으로, 역 내부 이동은 제외합니다. 수집 범위와 도로의 연결 상태에 따라 비교 결과가 달라집니다. 실제 길 찾기용이 아닙니다.</p><p>© OpenStreetMap contributors · <a href="geo.js" download>가공 데이터 받기</a> · '+link('https://www.openstreetmap.org/copyright','ODbL')+'</p>');
 $('top').onchange=()=>{beforeTry=null;topOnly=$('top').checked;render()};
 $('reset').onclick=()=>{beforeTry=null;activeHabit=0;city=cities[0];limit=5;topOnly=false;f=[5,3,1,1];locks.fill('');readTaste(new URLSearchParams('o=메가커피|||&w=02...'));$('clearStays').click();selected='';goods.forEach((_,i)=>$('item'+i).checked=true);render()};
 document.addEventListener('click',ev=>{
@@ -109,7 +109,7 @@ document.addEventListener('click',ev=>{
  else return;
  if('city'in d)selected='';
  render();
- 
+
  if('step'in d)document.querySelector('[data-step="'+d.step+'"][data-d="'+d.d+'"]')?.focus({preventScroll:true});
 });
 try{
@@ -120,5 +120,3 @@ try{
  $('status').innerHTML='화면을 불러오지 못했어요. 새로고침하거나 <a href="stations.html">역별 가이드</a>를 이용하세요.';
  throw error;
 }
-
-

@@ -2,7 +2,7 @@
 import re, subprocess, zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-TOKEN=re.compile(rb'AIza[\w-]{35}|grk_[A-Za-z0-9_-]{18,}|gh[pousr]_[a-zA-Z0-9]{32,}|github_pat_[\w]{40,}|sk-(?:proj-)?[\w-]{32,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----')
+TOKEN=re.compile(rb'AIza[\w-]{35}|grk_[A-Za-z0-9_-]{12,}|key_[a-fA-F0-9]{32,}|rw_[A-Za-z0-9_-]{28,}|AKIA[A-Z0-9]{16}|gh[pousr]_[a-zA-Z0-9]{32,}|github_pat_[\w]{40,}|sk-(?:proj-)?[\w-]{32,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----')
 LITERAL=re.compile(rb"""(?i)(?:api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|genrank_api_key|maps_embed_browser_key|authorization)["']?\s*[:=]\s*["']?(?:bearer[ ]+)?[a-z0-9._~-]{20,}""")
 def suspicious_text(data):
     if b'\0' in data:
@@ -13,7 +13,7 @@ def suspicious_text(data):
     return bool(LITERAL.search(data))
 def unsafe(data):
     def match(blob):
-        if not any(k in blob for k in (b'AIza',b'grk_',b'ghp_',b'gho_',b'ghu_',b'ghs_',b'ghr_',b'github_pat_',b'sk-',b'PRIVATE KEY-----')):
+        if not any(k in blob for k in (b'AIza',b'grk_',b'key_',b'rw_',b'AKIA',b'ghp_',b'gho_',b'ghu_',b'ghs_',b'ghr_',b'github_pat_',b'sk-',b'PRIVATE KEY-----')):
             return False
         return bool(TOKEN.search(blob))
     return match(data) or (b'\0' in data and match(data.replace(b'\0',b'')))

@@ -90,7 +90,7 @@ function chooseTaste(start=0){
     const near=plots.filter(p=>p.city===city&&p.opts.some(o=>o.b===c.b&&o.m<=limit*75)).length;
     return {...c,hits,near};
    }).sort((a,b)=>b.hits.length-a.hits.length||b.near-a.near);
-   $('preview').innerHTML='<h3>'+city+'에서 '+limit+'분 안에 만나는 체인</h3>'+ordered.map(c=>'<div class="match"><b>'+labels[c.b]+'</b> <small>'+c.near+'개 역'+(live?' · AI '+c.v+'/'+live.ja.list[i].models:'')+'</small><strong>'+(asks.length?c.hits.length+' / '+asks.length+' 일치':'')+'</strong><div>'+explain(i,c.b,asks,cap)+'</div><small>'+sources(c.b)+'</small></div>').join('')+
+   $('preview').innerHTML='<h3>'+city+'에서 '+limit+'분 안에 만나는 체인</h3>'+ordered.map(c=>'<div class="match"><b>'+labels[c.b]+'</b> <small>'+c.near+'개 역'+(live?' · '+link(questionURL('ja',i),'AI '+c.v+'/'+live.ja.list[i].models)+' '+esc(live.ja.list[i].week):'')+'</small><strong>'+(asks.length?c.hits.length+' / '+asks.length+' 일치':'')+'</strong><div>'+explain(i,c.b,asks,cap)+'</div><small>'+sources(c.b)+'</small></div>').join('')+
     '<small>공식 자료 확인 2026.12.29 · '+(!i?''+drinks[drink]+' 소형 표시가 기준이에요. 용량과 지점 가격은 다릅니다.':'메뉴·온라인몰의 취급 범위를 기준으로 해요.')+' 확인된 조건 수가 같으면 해당 역이 많은 순이에요.</small>';
   }
   preview();

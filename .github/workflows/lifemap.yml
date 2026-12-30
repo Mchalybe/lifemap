@@ -1,0 +1,80 @@
+name: LifeMap refresh
+on:
+  schedule:
+    - cron: '17 1,13 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: lifemap-production
+  cancel-in-progress: false
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      deploy: ${{ steps.publish.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Check latest completed country runs
+        id: fetch
+        continue-on-error: true
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python -X utf8 sync.py --fetch-only
+      - name: Validate and build
+        env:
+          SITE_URL: https://mchalybe.github.io/lifemap
+          FETCH_STATUS: ${{ steps.fetch.outcome }}
+          PYTHONUTF8: '1'
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          if ($LASTEXITCODE) { exit 1 }
+          python -m unittest discover
+          if ($LASTEXITCODE) { exit 1 }
+          python release_check.py
+      - name: Publish only verified generated files
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -- docs
+          if ($LASTEXITCODE) { exit 1 }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 1) {
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh verified LifeMap measurements"
+            if ($LASTEXITCODE) { exit 1 }
+            git -c credential.helper= -c "credential.helper=!gh auth git-credential" push origin HEAD:main
+            if ($LASTEXITCODE) { exit 1 }
+          } elseif ($LASTEXITCODE -ne 0) { exit 1 }
+          "deploy=yes" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+  deploy:
+    needs: refresh
+    if: needs.refresh.outputs.deploy == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

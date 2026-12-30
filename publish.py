@@ -14,6 +14,7 @@ def cover(name,title,desc):
     image=Image.new('RGB',(1200,630),'#f7f7f3')
     draw=ImageDraw.Draw(image)
     font=os.getenv('FONT_PATH','C:/Windows/Fonts/malgunbd.ttf')
+    if not Path(font).exists() and (WEB/(name+'.png')).is_file():return
     def write(y,txt,size,color='#172e34'):
         while True:
             f=ImageFont.truetype(font,size)

@@ -76,7 +76,7 @@ function alternatives(){
  const options=[...ranking.filter(r=>r!==current),...plots.filter(q=>q.city!==p.city).map(q=>score(q))];
  const other=options[0];
  $('summary').textContent='주 '+sum()+'회 · '+limit+'분 이내';
- $('evidence').innerHTML='출처: '+link('https://www.genrank.com/ja-jp','GenRank.com')+' · 일본 측정 주 '+(live?.ja.run||'표본')+' · '+link('https://www.genrank.com/ko-kr','한국')+' '+(live?.ko.run||'표본')+' · <a href="guide.html">체인별 근거</a>';
+ $('evidence').innerHTML=originLinks(activeHabit)+' · <a href="guide.html">전체 질문</a>';
  $('compare').innerHTML='<div class="row"><h2>두 역을 나란히 걸어 보면</h2><select id="versus" aria-label="비교할 역">'+options.map(r=>'<option value="'+plots.indexOf(r.p)+'">'+r.p.city+' · '+r.p.title+'역</option>').join('')+'</select></div><div id="duo"></div>';
  function table(r){
   const diff=current.kept-r.kept;

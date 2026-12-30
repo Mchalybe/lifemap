@@ -14,6 +14,8 @@ def aggregate(q,slug):
         raise ValueError('질문이 바뀌었습니다. '+slug)
     datetime.date.fromisoformat(root['week_start'])
     rows=[v for v in root['responses'] if v['status']=='ok']
+    if any(type(v.get('model_id')) not in (int,str) or not str(v['model_id']).strip() for v in rows):
+        raise ValueError('모델 식별자 누락')
     names=collections.defaultdict(set)
     for v in rows:
         for e in v['entities']:
@@ -30,7 +32,14 @@ def sync(key,status=print):
     op=urllib.request.build_opener(NoRedirect())
     def fetch(path):
         req=urllib.request.Request('https://www.genrank.com/api/v2/'+path,headers={'Authorization':'Bearer '+key,'Accept':'application/json'})
-        with op.open(req,timeout=20) as r:return json.load(r)
+        for attempt in range(3):
+            try:
+                with op.open(req,timeout=20) as r:return json.load(r)
+            except urllib.error.HTTPError as e:
+                if e.code not in (429,500,502,503,504) or attempt==2:raise
+            except urllib.error.URLError:
+                if attempt==2:raise
+            time.sleep(2**(attempt+1))
     dest=ROOT/'docs'/'feed.js'
     old=dest.read_text(encoding='utf8').strip() if dest.exists() else ''
     cache=json.loads(old.removeprefix('window.FEED=').rstrip(';')) if old else None
@@ -39,7 +48,9 @@ def sync(key,status=print):
         status(lang+' · 완료된 측정판 확인 중')
         obj=fetch('runs?language='+lang)
         latest=max(r['week_start'] for r in obj.get('data',obj)['runs'] if r['status']=='completed')
-        if cache and cache[lang]['run']==latest and [r['slug'] for r in cache[lang]['list']]==[p[i] for p in QUESTIONS]:
+        if datetime.date.fromisoformat(latest).isoformat()!=latest:raise ValueError('잘못된 측정 주')
+        if cache and latest<cache[lang]['run']:raise ValueError('이전 측정 주로 되돌릴 수 없습니다.')
+        if cache and all(r.get('week')==latest for r in cache[lang]['list']) and cache[lang]['run']==latest and [r['slug'] for r in cache[lang]['list']]==[p[i] for p in QUESTIONS]:
             data[lang]=cache[lang];continue
         result=[]
         for pair in QUESTIONS:
@@ -50,7 +61,10 @@ def sync(key,status=print):
             result.append(record)
             time.sleep(.4)
         data[lang]={'run':latest,'list':result}
-    if not data['ja'].get('gyudon'):
+    for lang in data:
+        for group in ('gyudon','burger'):
+            if cache and cache[lang].get(group):data[lang][group]=cache[lang][group]
+    if data['ja'].get('gyudon',{}).get('week')!=data['ja']['run']:
         slug='restaurant-brands-best-gyudon'
         try:
             record=aggregate(fetch('questions/'+slug+'/results?language=ja'),slug)
@@ -66,6 +80,9 @@ def sync(key,status=print):
         except (OSError,ValueError,TypeError,KeyError):
             status('버거 질문은 기존 공개 자료를 사용합니다.')
     from guard import check
+    for country in data.values():
+        for row in country['list']:
+            if row['week']!=country['run'] or not row['mentions'] or not row['models']:raise ValueError('집계 검증 실패')
     encoded=json.dumps(data,ensure_ascii=False)
     if key in encoded:raise ValueError('응답에 인증 정보가 포함되어 저장을 중단했습니다.')
     check('feed.js',encoded.encode())
@@ -81,6 +98,12 @@ def main():
         if not sys.stdin.isatty():sys.exit('Interactive terminal required')
         k=getpass.getpass('Paste GenRank key (hidden) and press Enter: ').strip()
     health=ROOT/'docs'/'health.js'
+    if '--fetch-only' in sys.argv:
+        try:sync(k)
+        except Exception as e:
+            print('API 갱신 실패',getattr(e,'code',type(e).__name__))
+            sys.exit(1)
+        return
     while True:
         try:
             sync(k)
