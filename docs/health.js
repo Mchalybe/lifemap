@@ -1,1 +1,1 @@
-window.SYNC_ERROR=false;
+window.SYNC_ERROR=true;
