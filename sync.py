@@ -27,6 +27,7 @@ def aggregate(q,slug):
     if not names:raise ValueError('응답이 비어 있습니다. '+slug)
     return dict(slug=slug,week=root['week_start'],models=len({v['model_id'] for v in rows}),mentions={k:len(v) for k,v in names.items()})
 def sync(key,status=print):
+    key=key.strip()
     if not re.fullmatch(r'grk_[A-Za-z0-9_-]+',key):
         raise ValueError('발급된 키 형식을 확인하세요.')
     op=urllib.request.build_opener(NoRedirect())
@@ -99,6 +100,8 @@ def main():
         k=getpass.getpass('Paste GenRank key (hidden) and press Enter: ').strip()
     health=ROOT/'docs'/'health.js'
     if '--fetch-only' in sys.argv:
+        if not re.fullmatch(r'grk_[A-Za-z0-9_-]+',k.strip()):
+            sys.exit('Invalid GenRank secret format')
         try:sync(k)
         except Exception as e:
             print('API 갱신 실패',getattr(e,'code',type(e).__name__))

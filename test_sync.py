@@ -24,7 +24,7 @@ class TestRefresh(unittest.TestCase):
             web=sync.ROOT/'docs'
             web.mkdir()
             key='grk_'+'mock'
-            sync.sync(key,lambda _:None)
+            sync.sync('  '+key+'  ',lambda _:None)
             dest=web/'feed.js'
             old=dest.read_bytes()
             self.assertEqual(len(calls),13)

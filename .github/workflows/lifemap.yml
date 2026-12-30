@@ -18,6 +18,7 @@ jobs:
     permissions:
       contents: write
     outputs:
+      fetched: ${{ steps.fetch.outcome }}
       deploy: ${{ steps.publish.outputs.deploy }}
     steps:
       - uses: actions/checkout@v6
@@ -78,3 +79,9 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+      - name: Report retained snapshot as a refresh failure
+        if: needs.refresh.outputs.fetched != 'success'
+        run: |
+          echo "::error::API refresh failed. The site is serving its last verified snapshot."
+          exit 1
