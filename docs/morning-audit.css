@@ -1,0 +1,39 @@
+#modal:has(#amAuditList){box-sizing:border-box;width:min(94vw,550px);padding:clamp(14px,4vw,24px);max-height:90dvh;overscroll-behavior:contain}
+#modal:has(#amAuditList) form{position:sticky;top:0;z-index:2}
+#modal:has(#amAuditList) form button{width:44px;height:44px;border-radius:50%;background:#f3f7f2;margin:0}
+#modal:has(#amAuditList) h2{font-size:23px;letter-spacing:-.045em;margin:4px 0}
+#amAuditList{color:#133f36;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-size:15px;line-height:1.55}
+#amAuditList p{margin:8px 0}
+#amAuditList :is(small,.auditCount,.auditMissing,.auditShop span){display:block;font-size:13px;color:#47625b}
+#amAuditList .auditSource{margin:6px 0;line-height:1.8}
+#amAuditList a{color:#11614f;text-decoration:underline;text-underline-offset:3px}
+#amAuditList time{white-space:nowrap}
+#amAuditList :is(button,summary,input):focus-visible{outline:3px solid #b53d20;outline-offset:1px}
+#amAuditList summary{cursor:pointer;min-height:44px;line-height:1.5;padding:10px 0;box-sizing:border-box;background:transparent;color:#133f36;text-align:left;border-radius:0}
+#amAuditList .auditGuide summary{display:flex;align-items:center;gap:10px}
+#amAuditList .auditGuide summary::after{content:"+"}
+#amAuditList .auditGuide[open] summary::after{content:"−"}
+#amAuditList .auditGuide summary::-webkit-details-marker{display:none}
+#amAuditList .auditGuide{font-size:14px}
+#amAuditList .auditGuide summary{font-weight:700}
+#amAuditList .auditTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-radius:16px;padding:4px;background:#edf3ed}
+#amAuditList button{margin:0;min-height:44px;padding:6px 3px;border:0;border-radius:12px;background:#e4f0e8;color:#114e41;line-height:1.4;font-size:14px;font-weight:700}
+#amAuditList .auditTabs button{background:none}
+#amAuditList .auditTabs button[aria-pressed="true"]{background:#124d40;color:#fff}
+#amAuditList .auditTabs b{display:block;font-size:17px}
+#amAuditList input{border:1px solid #b3cabc;border-radius:12px;background:white;width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;font-size:16px;margin:10px 0 0}
+#amAuditList .auditStop{border-top:1px solid #d9e5db;padding:0 2px}
+#amAuditList .auditStop[open]{padding:0 12px 7px;background:#fffbf2;border-radius:16px;border:1px solid #e7dcc3;margin:6px 0}
+#amAuditList .auditStop summary{display:flex;align-items:center;gap:7px;list-style:none;padding:14px 0}
+#amAuditList .auditStop summary::-webkit-details-marker{display:none}
+#amAuditList .auditStop summary span{margin-left:auto;font-size:13px;color:#943b1e;font-weight:700;flex:none}
+#amAuditList .auditRows summary>span::after{content:none}
+#amAuditList .auditStop summary::after{content:"+";font-size:18px;line-height:1}
+#amAuditList .auditStop[open] summary::after{content:"−"}
+#amAuditList .auditShop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:10px 0;border-top:1px dashed #d9d0bb}
+#amAuditList .auditShop button{padding-inline:11px}
+#amAuditList .auditBoth button{background:#104e41;color:#fff}
+#amAuditList .auditBoth div>small{color:#0a644e;font-weight:720}
+#amAuditList .auditShop>small{grid-column:1/-1;word-break:normal}
+#amAuditList .auditDelta{color:#92391d;font-size:14px}
+@media(max-width:360px){#amAuditList .auditTabs button{font-size:13px}#amAuditList .auditStop[open]{padding-inline:9px}}

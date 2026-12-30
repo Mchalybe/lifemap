@@ -1,0 +1,60 @@
+/* Only one task at a time. Keep the original planner intact for shared station links. */
+body.amView:not(.expanded) main>:not(#amTabs,#morning,#amReturn,#amFriend,#amProof,#amFoot,footer,noscript){display:none!important}
+body:not(.amView) :is(#morning,#amReturn,#amFriend,#amProof,#amFoot){display:none!important}
+body.amView header nav :is(#pocketOpen,#share,#save,#about,#navMore){display:none!important}
+body.amView header nav #extraNav{position:static;display:flex;width:auto;padding:0;border:none;background:none;box-shadow:none;visibility:visible}
+body.amView header nav .watchDemo{color:#164c41;background:transparent;font-size:14px;padding:4px}
+#amTabs{display:flex;gap:22px;align-items:center;margin:0 0 12px;padding:0 4px;border-bottom:1px solid #cdd8ce}
+#amTabs button{min-height:44px;background:none;color:#49635a;padding:0 2px;border-radius:0;font-weight:700;border:0;border-bottom:3px solid transparent;font-size:15px}
+#amTabs button[aria-pressed=true]{border-color:#b84321;color:#9e3218}
+#amAnswer span,#amCite span{white-space:nowrap}
+#morning [hidden],#amReturn[hidden],#amProof [hidden]{display:none!important}
+#amProof{display:grid;grid-template-columns:1.22fr 1fr;align-items:center;gap:5%;color:#163b34;line-height:1.55;word-break:keep-all;padding:28px 4% 24px;border-top:2px solid #1c4f42;background:#fffef8;border-radius:0 0 22px 22px}
+#amFinding h2{font-size:clamp(22px,2.1vw,32px);line-height:1.35;letter-spacing:-.05em;margin:12px 0}
+#amFinding em{font-style:normal;color:#b23d1c;white-space:nowrap}
+#amFinding p{font-size:15px;margin:5px 0}
+#amFinding small,.amRange,#amFoot p,#amPlan small{display:block;font-size:13px;color:#45645b;line-height:1.6}
+#amFinding small{margin-top:12px}
+#amProof a,#amPlan a{text-underline-offset:3px;color:#10594b}
+#amBars>div{display:grid;grid-template-columns:1fr auto;gap:3px;font-size:14px;margin-bottom:10px}
+#amBars i{grid-column:1/-1;display:block;height:8px;background:#e1eadf;border-radius:6px}
+#amBars u{display:block;height:100%;background:#266a59;border-radius:6px}
+#amBars>div:last-child u{background:#c3411b}
+#amProof button,#amMore,#amPlan button,#amReturn button{font-size:15px;min-height:44px;border-radius:12px;border:0;padding:10px 14px;font-weight:700;line-height:1.45;white-space:normal;height:auto;color:#134c41;background:#e6efe6}
+#amProof button,#amPlan button{width:100%}
+#amProof #amRaise,#amPlan #amSave{background:#154f43;color:white;margin:5px 0}
+#amProof #amAudit{background:transparent;text-decoration:underline;text-underline-offset:4px}
+#amFoot{display:flex;align-items:center;gap:25px;margin:18px 0 30px}
+#amMore{flex:none;border:1px solid #c0d3c5}
+#amReturn{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#e6efe6;margin:0 0 12px;border-radius:12px}
+#amSaved{text-align:left}
+#amReturn #amClear{flex:none;color:#9e3218}
+#amPlan,#amPicker{font-size:15px;line-height:1.55;word-break:keep-all}
+#amPlan p{font:700 24px/1.5 system-ui;color:#133d39;margin:12px 0 6px}
+.amWhen{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.amWhen label{flex:1 1 130px;font-size:14px}
+.amWhen input,#amPicker input{width:100%;box-sizing:border-box;min-width:0;font:inherit;font-size:16px;background:white;border:1px solid #a8c0b6;border-radius:9px;padding:10px;min-height:44px;color:#113e34}
+#amMessage{font-weight:700;color:#a83917;margin:10px 0}
+.amLinks{display:flex;gap:16px;margin-top:10px}
+#amPicker input{position:sticky;top:0;z-index:1}
+#amMatches button{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:4px;text-align:left;background:none;border-bottom:1px solid #dde9e1;padding:10px 0;min-height:48px;width:100%;font:inherit;font-weight:700;color:#133d39;border-radius:0}
+#amMatches small{font-weight:500;color:#45645b}
+:is(#amTabs,#amPlan,#amProof,#amPicker,#amReturn) button:focus-visible{outline:3px solid #c0441c;outline-offset:2px}
+@media(max-width:740px){
+ #amProof{display:block;padding:18px 15px}
+ #amBars{margin:20px 0 12px}
+ #amFoot{display:block;margin:10px 3px 18px}
+ #amMore{width:100%;margin-top:8px}
+ #amTabs{margin-bottom:7px}
+ #amTabs button{font-size:14px}
+ #amFinding p{font-size:14px}
+}
+
+#amFriend:not([hidden]){display:block;width:100%;color:#155546;text-align:center;background:none;margin:-10px 0 12px;min-height:46px;white-space:normal;line-height:1.4;font-size:14px;font-weight:680}
+#amFriend:hover{text-decoration:underline;text-underline-offset:4px}
+
+#amAnswer strong span{display:block}
+#amFinding small span{white-space:nowrap}
+@media(min-width:920px){#amAnswer strong span{display:inline-block}#amAnswer strong span::before{content:' · ';padding-inline:3px}}
+
+#amPlan p[lang=ja]{word-break:normal;overflow-wrap:anywhere;line-break:strict;min-width:0;max-width:100%}

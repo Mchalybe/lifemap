@@ -83,7 +83,7 @@ def build():
             qlinks+=a('q-'+q['slug']+'.html',title)+'　'
             evidence='<p>'+source(reg,q)+'</p><p>정상 응답을 보낸 AI별로 답변에 해당하는 동일 표기를 한 번만 셉니다. 매출이나 품질을 뜻하지 않습니다. 한국과 일본 질문의 범위는 다를 수 있어요.</p>'
             data=''.join('<li>'+h(x)+'　'+str(n)+' / '+str(q['models'])+'</li>' for x,n in sorted(q['mentions'].items(),key=lambda kv:-kv[1])[:6])
-            page('q-'+q['slug'],title,q['week']+' 측정 주 · AI '+str(q['models'])+'개의 답변에서 자주 나온 표기',evidence+'<ul>'+data+'</ul>'+a('category-'+str(i)+'.html','일본 '+cat+' 도보 후보 보기'))
+            page('q-'+q['slug'],title,title+' · '+q['week']+' 측정 주 · AI '+str(q['models'])+'개의 답변에서 자주 나온 표기',evidence+'<ul>'+data+'</ul>'+a('category-'+str(i)+'.html','일본 '+cat+' 도보 후보 보기'))
         page('category-'+str(i),'일본 '+cat+' 도보 비교',f'한일 추천 질문과 {len(plots)}개 역에서 찾은 '+cat+' 체인',qlinks+src+'<ul>'+body+'</ul><p>지도와 연결한 체인만 표시합니다. 별칭이 여러 개면 최대 단일 표기 수를 사용합니다.</p>')
         guide+='<h2>'+a('category-'+str(i)+'.html',cat)+'</h2>'+qlinks+src+'<ul>'+body+'</ul>'
     archive='<p>질문별로 정상 응답한 AI 중 해당 이름을 답변에 포함한 AI 수를 집계했습니다. 다른 표기는 따로 표시합니다. 공식 사이트가 열리지 않을 때도 이 자료를 확인할 수 있어요.</p>'
@@ -106,6 +106,8 @@ def build():
     s=re.sub('<div id="guide">.*?</div>','<div id="guide"><a href="stations.html">일본 역별 도보 가이드 →</a>　<a href="guide.html">일본 체인별 도보 가이드 →</a><p>'+ '　'.join(a('category-'+str(i)+'.html',cat) for i,cat in enumerate(cats))+'</p>'+source('ja-jp',feed['ja']['list'][0])+' · 일본 카페</div>',s)
     import subprocess,shutil
     if shutil.which('node'):
+        morning=subprocess.check_output(['node',str(ROOT/'morning-render.cjs')]).decode('utf8')
+        s=re.sub('<!-- morning:start -->.*?<!-- morning:end -->',lambda _: '<!-- morning:start -->'+morning+'<!-- morning:end -->',s,flags=re.S)
         data=json.loads(subprocess.check_output(['node',str(ROOT/'prerender.cjs')]))
         starter='<section id="staticResult"><h2>'+a('station-'+str(data['station'])+'.html',data['city']+' '+data['title']+'역')+'</h2>'
         starter+='<p>기본 예시 · 편도 5분 이내 주 '+str(data['requested'])+'회 중 '+str(data['visits'])+'회 조건 일치</p>'

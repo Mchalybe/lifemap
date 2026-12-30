@@ -5,16 +5,39 @@ window.loadWalkGraph=(area,net)=>{
  if(networks.size>=3)networks.delete(networks.keys().next().value);
  networks.set(area,net);
 };
-function walkGraph(area){
+function walkGraph(area,status){
+ if(!status&&typeof document!=='undefined'){
+  status=document.getElementById('waitWalk')||
+   document.querySelector('#gateSelect:disabled')?.closest('.otherExits')?.querySelector('[role=status]')||
+   document.querySelector('#gatePrompt [role=status]');
+ }
  if(networks.has(area))return Promise.resolve(networks.get(area));
- if(pendingGraphs.has(area))return pendingGraphs.get(area);
- const request=new Promise((resolve,reject)=>{
+ // One network request per area, but a separate slow notice for every waiting screen.
+ let request=pendingGraphs.get(area);
+ if(!request){
+  request=new Promise((resolve,reject)=>{
   const js=document.createElement('script');
+  let settled=false;
   const timer=setTimeout(()=>stop(false),15000);
-  function stop(ok){clearTimeout(timer);js.remove();pendingGraphs.delete(area);if(ok&&networks.has(area))resolve(networks.get(area));else reject(Error('보행 지도를 읽지 못했어요. 연결 상태를 확인해 주세요.'))}
+  function stop(ok){
+   if(settled)return;
+   settled=true;clearTimeout(timer);
+   js.onload=js.onerror=null;js.remove();pendingGraphs.delete(area);
+   if(ok&&networks.has(area))resolve(networks.get(area));
+   else reject(Object.assign(Error('보행 지도를 읽지 못했어요. 연결을 확인하고 다시 시도하세요.'),{graphFailed:true}));
+  }
   js.src='net/'+area+'.js';js.onload=()=>stop(true);js.onerror=()=>stop(false);document.head.append(js);
- });
- pendingGraphs.set(area,request);return request;
+  });
+  pendingGraphs.set(area,request);
+ }
+ if(!status)return request;
+ const initial=status.textContent,version=stayVersion;
+ const slow=setTimeout(()=>{
+  if(!status.isConnected||status.textContent!==initial)return;
+  if(status.id==='stayMessage'&&version!==stayVersion)return;
+  status.textContent='보행 지도 응답이 늦어지고 있어요. 잠시만 기다려 주세요.';
+ },1600);
+ return request.finally(()=>clearTimeout(slow));
 }
 function hotelRoute(graph,center,title,zone){
  const [lat,lon]=center,[south,west,north,east]=graph.box;
@@ -73,18 +96,29 @@ async function setStay(slot,ll,title,ref){
  selecting=null;$('selectPoint').hidden=true;
  $('stayMessage').textContent='보행로를 따라 매장까지 거리를 계산하고 있어요…';
  const regions=[...new Set(zoneFor(ll).filter(p=>Math.abs(p.center[0]-ll[0])<.039&&Math.abs(p.center[1]-ll[1])<.054).map(p=>p.zone))];
- let error='조사 범위 밖이에요. 역 근처 숙소를 골라 주세요.';
+ let error='조사 범위 밖이에요. 역 근처 숙소를 골라 주세요.',retry=false;
  for(const z of regions){
   try{
-   const graph=await walkGraph(z);if(seq!==stayVersion)return;
+   const graph=await walkGraph(z,$('stayMessage'));if(seq!==stayVersion)return;
    const result=hotelRoute(graph,ll,title,z);
    const twin=staySlots[1-slot];
    if(twin&&Math.hypot(twin.center[0]-ll[0],twin.center[1]-ll[1])<.00005){$('stayMessage').textContent='두 위치가 같아요. 다른 숙소를 골라 주세요.';return}
    result.ref=ref;result.slot=slot;staySlots[slot]=result;
    $('stayMessage').textContent='';drawStays();viewStay(slot);return;
-  }catch(e){error=e.message}
+  }catch(e){
+   if(seq!==stayVersion)return;
+   if(!retry)error=e.message;
+   if(e.graphFailed)retry=true;
+  }
  }
- if(seq===stayVersion){$('stayMessage').textContent=error;$('stayMessage').scrollIntoView({block:'center'})}
+ if(seq===stayVersion){
+  const msg=$('stayMessage');msg.textContent=error;
+  if(retry){
+   const button=document.createElement('button');button.id='retryStay';button.type='button';
+   button.textContent='숙소 경로 다시 계산';button.onclick=()=>setStay(slot,ll,title,ref);msg.append(button);
+  }
+  msg.scrollIntoView({block:'center'});
+ }
 }
 function viewStay(i){
  const p=staySlots[i];if(!p)return;

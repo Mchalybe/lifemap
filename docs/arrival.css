@@ -22,11 +22,11 @@ header nav #pocketOpen{display:inline-flex;align-items:center;gap:6px}
  letter-spacing:.08em;font-size:12px;line-height:1.4;font-weight:700
 }
 #portal .portalIntro small:before{content:"";width:8px;height:8px;border-radius:50%;background:#ff9860;box-shadow:0 0 0 3px #103b38,0 0 0 4px #ff9860;margin:0 4px}
-#portal .portalIntro h1{
+#portal .portalIntro .oldHero{
  font-size:clamp(31px,3.95vw,55px);line-height:1.13;font-weight:820;letter-spacing:-.058em;
  color:var(--paper);margin:19px 0 14px;word-break:keep-all
 }
-#portal .portalIntro h1 span{color:#ffb67f}
+#portal .portalIntro .oldHero span{color:#ffb67f}
 #portal .pitch{font-size:17px;font-weight:500;color:#e5f1e8;margin:0 0 20px;word-break:keep-all}
 #portal .pitch br{display:none}
 #portal #pairStart{border:1px solid #739c8e;background:#103b38;color:#edfff3;min-height:44px;border-radius:30px;padding:8px 16px}
@@ -95,7 +95,7 @@ main>.place #stayJump:hover{background:#ffc68c}
 #portal #pairStart:focus-visible{outline-color:#ffbc8a}
 @media(max-width:980px) and (min-width:821px){
  #portal{padding:24px 2.5%;gap:3%;grid-template-columns: .77fr 1fr}
- #portal .portalIntro h1{font-size:3.55vw}
+ #portal .portalIntro .oldHero{font-size:3.55vw}
  #portal .pitch br{display:block}
  #portal #switchBrand{padding:14px 14px 0}
  #portal #translated .tripCard{padding:14px}
@@ -111,7 +111,7 @@ main>.place #stayJump:hover{background:#ffc68c}
  #portal .portalIntro{padding:5px 4px 10px}
  #portal .portalIntro small{font-size:10px;letter-spacing:.04em;gap:7px}
  #portal .portalIntro small:before{width:6px;height:6px;box-shadow:0 0 0 2px #103b38,0 0 0 3px #ff9860}
- #portal .portalIntro h1{font-size:clamp(20px,6.05vw,36px);margin:9px 0 2px;max-width:65%}
+ #portal .portalIntro .oldHero{font-size:clamp(20px,6.05vw,36px);margin:9px 0 2px;max-width:65%}
  #portal #pairStart{border:0;color:#d6f6e5;padding:0;gap:7px;font-size:14px;background:transparent}
  #portal .instant{border-radius:16px}
  #portal #instantTabs{border-radius:16px 16px 0 0;gap:2px;padding:5px}

@@ -68,5 +68,5 @@ def generate(page,a,plots,feed,brands,ko,aliases,source):
                 rows.append(row+'</li>')
             body+=(''.join(rows) or '<li>조사 범위에서 확인한 후보가 없습니다.</li>')+'</ul>'
         body+=a('stations.html','도시별 전체 역 보기')
-        page(name,p['city']+' '+title+' 도보 가이드',p['jp']+' 주변 추천 체인의 예상 거리와 출구 후보, 일본어 지점명과 거리뷰',body)
+        page(name,p['city']+' '+title+' 도보 가이드',p['city']+' · '+p['jp']+' 주변 추천 체인의 예상 거리와 출구 후보, 일본어 지점명과 거리뷰',body)
     page('stations','일본 역별 도보 가이드',str(len(cities))+'개 도시 · '+str(len(plots))+'개 역에서 숙소 주변 가게 미리 보기',''.join('<h2>'+city+'</h2><p>'+'　'.join(links)+'</p>' for city,links in cities.items()))

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 365" fill="none">
+ <title>도쿄의 아침, 창가에 놓인 커피 한 잔</title>
+ <defs>
+  <clipPath id="window">
+   <path d="M44 253V133C44 41 141 9 266 9s212 44 212 136v108Z"/>
+  </clipPath>
+  <pattern id="windows" width="13" height="10" patternUnits="userSpaceOnUse">
+   <path d="M2 2h7v5H2Z" fill="#fff5d5" opacity=".77"/>
+  </pattern>
+  <pattern id="wall" width="5" height="5" patternUnits="userSpaceOnUse">
+   <path d="M1 0v5" stroke="#133f3b" stroke-opacity=".28" stroke-width="1.2"/>
+  </pattern>
+  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+   <circle cx="2" cy="2" r="1.2" fill="#263d30" fill-opacity=".24"/>
+  </pattern>
+  <g id="bean" stroke="#203e35" stroke-width="2.7">
+   <ellipse rx="17" ry="11" fill="#904928"/>
+   <path d="M-14 4Q-4 4 1-1T15-3"/><path d="M-11-4q5-5 13-4" stroke="#f4ae69" stroke-linecap="round"/>
+  </g>
+  <g id="car" stroke="#204b44" stroke-width="2.5">
+   <rect width="105" height="33" rx="4" fill="#fff7db"/>
+   <path d="M0 24h105" stroke="#da5328" stroke-width="5"/>
+   <path fill="#36594c" d="M6 7h20v11H6zm28 0h12v11H34zm23 0h14v11H57zm22 0h20v11H79z"/>
+   <path d="M30 33V4h20v29m24 0V4H54v29M8 34h18m51 0h18"/>
+  </g>
+  <filter id="grain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+   <feTurbulence type="fractalNoise" baseFrequency=".61" numOctaves="2" stitchTiles="stitch"/>
+   <feColorMatrix type="saturate" values="0"/>
+   <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+ </defs>
+ <g clip-path="url(#window)">
+  <path fill="#f5e4be" d="M28 0h460v255H28z"/>
+  <circle cx="334" cy="95" r="65" fill="#f36a39"/>
+  <circle cx="334" cy="95" r="65" fill="url(#dots)" opacity=".45"/>
+  <path stroke="#fff8dc" d="M235 73h70m-44 9h19m91 21h110m-61 10h68M66 100h88" stroke-width="5"/>
+  <path fill="#84aa99" d="M-6 191 72 161l87-44 37-31 29 1 30 26 66 39 98 40Z"/>
+  <path fill="#4f8176" d="m200 94-41 43-91 50 109-36 44-37 62 44 52 8-110-66Z"/>
+  <path fill="#fff9e1" d="m131 131 27-15 38-30 29 1 29 25 31 20-42-14 4 6-22-13-1 13-10-19-24 22 6-16-26 14 4-7Z"/>
+  <path fill="#a1b4a0" d="M14 150h38v-14h39v39h37v-23h41v27h77v-35h18v-14h28v14h50v-18h17v-8h38v56h93v67H14z"/>
+  <path fill="url(#windows)" d="M55 142h30v39H55zm195 8h78v25h-78z"/>
+  <path fill="#365f57" d="M19 181h38v-16h59v11h71v17h110v-36h49v22h62v-60h14v-14h27v14h19v12h34v118H19z"/>
+  <path fill="url(#windows)" d="M411 127h53v62h-53zM61 166h51v27H61z"/>
+  <g stroke="#204a42" stroke-width="3" stroke-linejoin="round">
+   <path d="M386 41v29m-4 1h8l4 38 20 73h-11q-17-55-34 0h-11l20-73z" fill="#f36a39"/>
+   <path d="m375 122 28 26m-33 0 27-26m-17-27 13 15m-15 0 14-15"/>
+   <path d="M376 82h20v8h-20zm-6 30h32v9h-32z" fill="#fff8da"/>
+  </g>
+  <g stroke="#183c38" stroke-width="2">
+   <path d="M10 136q90 35 193 18t276-3M104 146v70m-18-62h37M45 204h460"/>
+   <path d="m118 179 13-11 14 11m24 0 14-11 13 11"/>
+  </g>
+  <use href="#car" x="7" y="178"/><use href="#car" x="115" y="178"/><use href="#car" x="223" y="178"/>
+  <path d="M12 213h480v40H12z" fill="#244d41"/>
+  <path d="M44 219h450" stroke="#91ab90" stroke-dasharray="24 5" stroke-width="4"/>
+  <path d="M103 82q9-2 13 4 2-7 11-10m22-14q6-2 10 2 1-6 8-8" stroke="#284738" stroke-width="2.5" stroke-linecap="round"/>
+ </g>
+ <path d="M22 228h492l36 66q-23 29-90 40H68q-41-15-59-49Z" fill="#f5c384"/>
+ <path d="M18 236h502m-82 68h101M13 277h123m278-21h118" stroke="#b06d35" stroke-width="2.5"/>
+ <path d="m17 249 80-11h303L116 331H61q-48-19-52-46Z" fill="#fff1c1"/>
+ <ellipse cx="306" cy="293" rx="187" ry="52" fill="#be7339" opacity=".73"/>
+ <ellipse cx="306" cy="293" rx="187" ry="52" fill="url(#dots)"/>
+ <g stroke="#133d36" stroke-linejoin="round" stroke-width="4">
+  <path d="M115 264q-4 62 166 67 171-2 170-67" fill="#9bb29d"/>
+  <ellipse cx="283" cy="265" rx="168" ry="53" fill="#fcf6db"/>
+  <ellipse cx="283" cy="267" rx="139" ry="39" fill="#f5d9ab" stroke-width="2.5"/>
+  <ellipse cx="310" cy="272" rx="105" ry="25" fill="#638878" stroke="none"/>
+  <path fill-rule="evenodd" d="M371 182c98-34 96 70-15 81l4-20c72-6 80-68 11-39Z" fill="#fff9e7"/>
+  <path d="M366 244q70-10 66-54" stroke="#7da58e" stroke-width="6"/>
+  <path d="M178 162c3 67 24 117 74 122q34 4 70-2c47-9 61-65 65-120Z" fill="#fffbe6"/>
+  <path d="M205 247q48 38 114 6 43-20 43-78l24-12q-6 97-61 117-90 20-120-33Z" fill="#8fae97" stroke="none"/>
+  <path d="M205 247q48 38 114 6 43-20 43-78l24-12q-6 97-61 117-90 20-120-33Z" fill="url(#wall)" stroke="none"/>
+  <ellipse cx="282" cy="162" rx="105" ry="34" fill="#fff7dd"/>
+  <ellipse cx="282" cy="163" rx="92" ry="24" fill="#b55b28" stroke-width="2.8"/>
+  <ellipse cx="280" cy="165" rx="82" ry="19" fill="#502e20" stroke="none"/>
+  <path d="M214 160c6-5 21-8 36-9m10-1h9m37 29q25-2 37-8" stroke="#f9bb65" stroke-linecap="round" stroke-width="3"/>
+ </g>
+ <circle cx="266" cy="227" r="20" fill="#e2552d"/>
+ <path d="M239 232h54m-48 6h42" stroke="#fff8e3" stroke-width="4"/>
+ <path d="M249 142c27-32-27-30-1-73-40 43 3 49 1 73Zm34-2c48-34-27-45 11-94-63 43 21 61-11 94Z" fill="#fffdf4" opacity=".96"/>
+ <use href="#bean" transform="translate(90 278) rotate(32)"/><use href="#bean" transform="translate(57 299) rotate(-20)"/>
+ <use href="#bean" transform="translate(476 311) rotate(41)"/>
+ <path d="M44 228V133C44 41 141 9 266 9s212 44 212 136v83h36l36 66q-23 29-90 40H68q-41-15-59-49l13-57Z" filter="url(#grain)" fill="#fff" opacity=".12"/>
+</svg>

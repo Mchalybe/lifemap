@@ -136,12 +136,12 @@ const pocket=(()=>{
   const warning=reviewed(p,s);
   if(warning){const note=document.createElement('div');note.className='routeHint';note.textContent=warning.note;box.append(note)}
   const actions=document.createElement('div');actions.className='tripActions';
-  actions.innerHTML='<button class="routeReturn">'+({lens:'취향별 역',same:'출발점 비교',pair:'둘의 조건',solo:'추천 근거',saved:'저장 목록',meal:'메뉴 보기'}[kind])+'</button>'+link(pano(s.ll),'거리뷰')+link(walk(routeOrigin,s),'길찾기');
+  actions.innerHTML='<button class="routeReturn">'+({morning:'주문·저장',lens:'취향별 역',same:'출발점 비교',pair:'둘의 조건',solo:'추천 근거',saved:'저장 목록',meal:'메뉴 보기'}[kind])+'</button>'+link(pano(s.ll),'거리뷰')+link(walk(routeOrigin,s),'길찾기');
   if(kind==='pair')actions.firstChild.id='pairBack';
   actions.firstChild.onclick=open;
   box.append(actions);
   if(kind==='same')actions.firstChild.id='sameStart';
-  else if(fromExit&&s.g<4){
+  else if(kind!=='morning'&&fromExit&&s.g<4){
    const compare=document.createElement('button');
    compare.id='sameStart';compare.textContent='여기서 다른 '+['카페','편의점','생활잡화점','뷰티숍'][s.g]+'까지 비교하기 →';
    compare.onclick=()=>compareDeparture(p,s.g,door);

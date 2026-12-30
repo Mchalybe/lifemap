@@ -1,0 +1,170 @@
+/* The morning guide and its cafe receipt. Keep the illustration independent of text. */
+#morning{
+ --roast:#143d35;--warm:#aa391d;--leaf:#145344;--paper:#fffef8;
+ --rule:#c7d4c9;--quiet:#496258;
+ color:var(--roast);background:#faefd6;position:relative;isolation:isolate;
+ border:1px solid #e2d6ba;border-radius:26px;overflow:hidden;
+ display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);
+ align-items:center;gap:3%;padding:clamp(24px,3.2vw,44px) 4.5%;
+ margin:6px 0 22px;word-break:keep-all;overflow-wrap:anywhere;line-height:1.48
+}
+#morning::before{
+ content:"";position:absolute;z-index:-1;inset:0;background:
+ repeating-linear-gradient(112deg,transparent 0 72px,#fff8e5 72px 169px,transparent 169px 186px,#fff8e5 186px 225px,transparent 225px 361px);
+ mask-image:linear-gradient(45deg,#000,transparent 65%);pointer-events:none
+}
+#morning .amIntro{position:relative;text-align:center;min-width:0}
+#morning .amEdition{
+ display:inline-flex;align-items:center;gap:10px;color:#963f24;font-size:14px;
+ line-height:1.45;font-weight:720;letter-spacing:.01em
+}
+#morning .amEdition::before{
+ content:"";width:20px;height:16px;display:inline-block;flex:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='17' viewBox='0 0 22 17'%3E%3Cpath d='M4 11a7 7 0 0 1 14 0Z' fill='%23d74b23'/%3E%3Cpath d='M0 11.8h22M4 15h14' stroke='%23b64420' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat
+}
+#morning .amIntro h1{
+ color:var(--roast);font-size:clamp(34px,3.9vw,55px);line-height:1.1;margin:13px 0;
+ letter-spacing:-.068em;font-weight:840;text-wrap:balance
+}
+#morning .amIntro h1::first-line{font-weight:680}
+#morning .amIntro p{margin:0;color:#38584b;font-size:clamp(15px,1.32vw,18px);line-height:1.5;font-weight:580;letter-spacing:-.035em;text-wrap:balance}
+#morning .amIntro img{
+ display:block;width:min(98%,440px);height:auto;aspect-ratio:560/365;
+ margin:16px auto -18px;pointer-events:none
+}
+#morning .amPick{
+ --pad:clamp(20px,2.3vw,34px);
+ position:relative;min-width:0;padding:var(--pad);
+ background:var(--paper);border-radius:19px;border:1px solid #dfd8c1;
+ box-shadow:0 3px 2px #55331508,0 11px 24px -9px #614a2828
+}
+#morning button{
+ color:var(--roast);min-width:0;min-height:46px;font-size:16px;line-height:1.42;
+ letter-spacing:-.025em;font-weight:690;border-radius:12px;white-space:normal
+}
+#morning #amStation{
+ display:inline-flex;align-items:center;gap:7px;color:#235646;background:#eef4eb;
+ border:1px solid #d5e4d5;padding:7px 13px 7px 10px;max-width:100%;
+ border-radius:24px;font-size:15px;font-weight:670
+}
+#morning #amStation::before{
+ content:"";flex:none;width:21px;height:21px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23145344' stroke-width='1.9' stroke-linecap='round' fill='none'%3E%3Crect x='4' y='3' width='16' height='15' rx='4'/%3E%3Cpath d='M4 11h16M8 18l-3 4m11-4 3 4M9 7h6M8 15h.3m7.4 0h.3'/%3E%3C/svg%3E") center/contain no-repeat
+}
+#morning .amSwitch,#morning .amActions{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#morning .amSwitch{margin:18px 0}
+#morning .amSwitch button{
+ font-size:17px;border:1px solid #bacbc1;min-height:56px;display:flex;
+ justify-content:center;align-items:center;gap:8px;background:#fffef9
+}
+#morning .amSwitch button[aria-pressed=true]{background:#ffddb3;border-color:#c67940;color:#592c18;font-weight:770}
+#morning .amSwitch button::before{
+ content:"";display:block;flex:none;width:17px;height:17px;
+ border:1.5px solid #809b8f;border-radius:50%;box-sizing:border-box
+}
+#morning .amSwitch button[aria-pressed=true]::before{
+ border-color:#a43d1f;background:#a43d1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9l3.1 3.1L14 5.8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat
+}
+#morning #amAnswer{
+ position:relative;margin-inline:calc(-1 * var(--pad));
+ padding:clamp(18px,2vw,26px) var(--pad) 0;border-top:1.5px dashed #c7bda3;
+ font-variant-numeric:tabular-nums
+}
+#morning #amAnswer::before,#morning #amAnswer::after{
+ content:"";position:absolute;top:-9px;width:9px;height:17px;
+ background:#faefd6;border:1px solid #dfd8c1
+}
+#morning #amAnswer::before{left:-2px;border-left:0;border-radius:0 12px 12px 0}
+#morning #amAnswer::after{right:-2px;border-right:0;border-radius:12px 0 0 12px}
+#morning #amAnswer h2{
+ color:var(--roast);font-size:clamp(29px,2.8vw,40px);font-weight:830;letter-spacing:-.055em;
+ display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 14px;line-height:1.18;margin:0
+}
+#morning #amAnswer h2 small{
+ color:#205f4d;font-size:17px;font-weight:700;letter-spacing:-.025em;
+ line-height:1.5;word-break:keep-all
+}
+#morning #amAnswer p{font-size:16px;margin:7px 0 13px;color:var(--quiet);font-weight:520;line-height:1.55}
+#morning #amAnswer p a{color:#135744;text-underline-offset:3px;white-space:nowrap}
+#morning #amAnswer strong{
+ display:block;font-size:clamp(19px,1.66vw,24px);font-weight:740;line-height:1.46;
+ letter-spacing:-.042em;color:var(--warm);text-wrap:pretty
+}
+#morning #amAnswer strong span{display:inline-block}
+#morning .amActions{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);margin-top:22px}
+#morning .amActions button{font-size:16px;min-height:53px;border:1px solid var(--rule);padding:11px 8px}
+#morning #amRoute{background:var(--leaf);color:white;border-color:var(--leaf)}
+#morning #amKeep{color:var(--leaf);background:#f1f6ee}
+#morning #amKeep[aria-pressed=true]{background:#e4f2e8;border-color:#77a68d}
+#morning .amActions:has(#amKeep[hidden]){grid-template-columns:1fr}
+#morning #amCite{
+ display:block;font-size:13px;color:var(--quiet);line-height:1.7;
+ margin-top:15px;letter-spacing:-.008em;text-wrap:pretty
+}
+#morning #amCite a{font-size:inherit;text-underline-offset:3px;color:#12584b;white-space:nowrap}
+#morning #amCite :is(time,span:has(>time)){white-space:nowrap}
+#morning #amCite span+span{margin-left:5px}
+#morning :is(#amRoute,#amKeep,#amStation):disabled{background:#e7eae3;color:#52645c;border-color:var(--rule);cursor:default}
+#morning :is(button,a):focus-visible{outline:3px solid #046d58;outline-offset:2px;box-shadow:0 0 0 2px white}
+@media(hover:hover){
+ #morning #amStation:hover,#morning #amKeep:hover,#morning .amSwitch button[aria-pressed=false]:hover{background:#e0eddf;border-color:#4e8879}
+ #morning #amRoute:not(:disabled):hover{background:#092f2a}
+}
+@media(max-width:1020px){
+ #morning{padding:25px 2.4%;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:2%}
+ #morning .amSwitch button{font-size:15px;padding:7px;gap:6px}
+ #morning .amIntro h1{font-size:clamp(32px,4.1vw,40px)}
+ #morning .amIntro img{margin-top:20px}
+ #morning .amActions button{font-size:15px}
+}
+@media(max-width:820px){
+ #morning{display:block;padding:13px;border-radius:21px;margin:3px 0 14px}
+ #morning .amIntro{text-align:left;padding:7px 6px 15px}
+ #morning .amIntro img{position:absolute;width:41%;right:-5px;top:50%;transform:translateY(-50%);margin:0;max-width:258px}
+ #morning .amIntro h1{font-size:clamp(23px,6.6vw,43px);max-width:61%;margin:11px 0;line-height:1.12}
+ #morning .amEdition{font-size:clamp(12px,2.45vw,15px);gap:6px}
+ #morning .amIntro p{font-size:clamp(14px,2.4vw,17px);max-width:60%;line-height:1.45}
+ #morning .amPick{--pad:16px;border-radius:16px;box-shadow:0 3px 7px #56370f0d}
+ #morning #amStation{min-height:44px;font-size:14px}
+ #morning .amSwitch{margin:12px 0 16px}
+ #morning .amSwitch button{min-height:48px}
+ #morning #amAnswer{padding-top:16px}
+ #morning #amAnswer h2{font-size:29px;column-gap:10px}
+ #morning #amAnswer h2 small{font-size:15px}
+ #morning #amAnswer p{font-size:15px;margin:5px 0 8px}
+ #morning #amAnswer strong{font-size:19px;line-height:1.4}
+ #morning .amActions{margin-top:15px}
+ #morning .amActions button{min-height:48px}
+ #morning #amCite{font-size:12px;line-height:1.65;margin-top:11px;text-wrap:balance}
+}
+@media(max-width:420px){
+ #morning{padding:10px}
+ #morning .amIntro{padding:6px 5px 12px}
+ #morning .amIntro img{right:-6px;width:43%;top:52%}
+ #morning .amIntro h1{margin:8px 0;max-width:62%;font-size:6.75vw}
+ #morning .amIntro p{max-width:58%;font-size:14px}
+ #morning .amEdition{font-size:12px}
+ #morning .amEdition::before{width:17px}
+ #morning .amPick{--pad:13px}
+ #morning .amSwitch,#morning .amActions{gap:6px}
+ #morning .amSwitch button{padding:6px 2px;font-size:14px}
+ #morning .amActions button{padding-inline:4px;font-size:14px}
+ #morning #amAnswer strong{font-size:18px}
+}
+@media(max-width:355px),(max-height:640px) and (max-width:520px){
+ #morning{padding:8px}
+ #morning .amIntro{padding:2px 4px 10px}
+ #morning .amIntro h1{margin:6px 0;font-size:clamp(21px,6.65vw,26px)}
+ #morning .amIntro p{font-size:13px}
+ #morning .amPick{--pad:10px}
+ #morning .amSwitch{margin:8px 0 13px}
+ #morning .amSwitch button{min-height:44px;font-size:13px;gap:5px}
+ #morning #amAnswer{padding-top:12px}
+ #morning #amAnswer h2{font-size:25px}
+ #morning #amAnswer h2 small{font-size:14px}
+ #morning #amAnswer p{font-size:14px;margin-bottom:6px}
+ #morning #amAnswer strong{font-size:17px}
+ #morning .amActions{margin-top:10px}
+ #morning .amActions button{min-height:45px;font-size:13px}
+ #morning #amCite{margin-top:8px}
+}

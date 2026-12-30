@@ -1,0 +1,74 @@
+#amFriend{
+ display:inline-flex;gap:7px;align-items:center;justify-content:center;
+ padding:8px 12px;min-height:44px;font-size:14px;line-height:1.45;
+ font-weight:690;color:#135645;text-decoration:underline;text-underline-offset:4px
+}
+#amFriend[hidden],#cfPanel [hidden]{display:none!important}
+#modal:has(#cfPanel){
+ box-sizing:border-box;width:min(94vw,470px);max-height:92dvh;overflow-y:auto;
+ padding:clamp(16px,4vw,24px);border-radius:22px;overscroll-behavior:contain;
+ background:#fffef8;color:#103b38
+}
+#modal:has(#cfPanel)::backdrop{background:#183f39}
+#modal:has(#cfPanel) form{position:sticky;top:0;z-index:3}
+#modal:has(#cfPanel) form button{width:44px;height:44px;background:#edf5ed;border-radius:50%;margin:0}
+#modal:has(#cfPanel) #heading{
+ margin:6px 0 10px;padding:0 46px 0 0;font-size:clamp(19px,4.9vw,24px);
+ line-height:1.32;letter-spacing:-.045em;word-break:keep-all;outline:none
+}
+#modal:has(#cfPanel) #modalBody{padding:0}
+#cfPanel{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:12px;clear:both;
+ font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere;
+ letter-spacing:-.025em;font-variant-numeric:tabular-nums
+}
+#cfPanel p{margin:0;font-size:inherit;line-height:inherit}
+#cfPanel :is(small,.cfMeta,.cfNotice){font-size:13px;color:#455f53;line-height:1.6;display:block}
+#cfPanel .cfMeta{font-size:14px;font-weight:700;color:#994121}
+#cfPanel .cfSource{border-top:1px dashed #b8cbbf;padding-top:9px}
+#cfPanel .cfSource span{white-space:nowrap}
+#cfPanel a{color:#125c4c;text-underline-offset:3px}
+#cfPanel input{
+ width:100%;min-height:44px;border:1px solid #adc3b6;padding:8px;
+ background:white;color:#133d38;border-radius:10px;font:inherit
+}
+#cfPanel button{
+ font:inherit;font-weight:710;letter-spacing:inherit;
+ padding:11px 12px;background:#edf5ee;color:#144e44;min-height:46px;
+ border-radius:12px;line-height:1.45;width:100%;white-space:normal;height:auto
+}
+#cfPanel button.cfMain{background:#125445;color:#fff}
+#cfPanel .cfOffer{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+ gap:13px;padding:14px 15px;border:1px solid #b6ccbd;text-align:left;
+ background:#fffefa;box-shadow:0 3px 0 #e0ebe0;border-radius:16px
+}
+#cfPanel .cfOffer>b{
+ display:grid;place-items:center;background:#174d40;color:white;
+ border-radius:50%;width:40px;height:40px;font-size:21px
+}
+#cfPanel .cfOffer>span{display:grid;gap:2px;font-weight:570;font-size:15px}
+#cfPanel .cfOffer strong{font-size:23px;line-height:1.25;letter-spacing:-.04em}
+#cfPanel .cfOffer i{font:700 26px/1 system-ui}
+#cfPanel .cfShops{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#cfPanel .cfShop{
+ display:grid;gap:4px;background:#eef5ed;border-radius:14px;padding:14px;
+ font-size:14px;align-content:start
+}
+#cfPanel .cfShop b{font-size:20px;line-height:1.35;letter-spacing:-.04em}
+#cfPanel .cfShop a{white-space:nowrap}
+#cfPanel .cfDelta{font-size:18px;color:#9d361d;font-weight:740;line-height:1.48}
+#cfPanel #cfStatus:empty{display:none}
+#cfPanel :is(button,a,input):focus-visible,#amFriend:focus-visible{outline:3px solid #bd471f;outline-offset:2px}
+@media(hover:hover){
+ #cfPanel button:hover{background:#deece1;border-color:#478979}
+ #cfPanel .cfMain:hover{background:#0b3f36}
+}
+@media(max-width:420px){
+ #cfPanel{font-size:15px;gap:10px}
+ #cfPanel .cfOffer{padding:12px;gap:10px}
+ #cfPanel .cfOffer>b{width:34px;height:34px;font-size:18px}
+ #cfPanel .cfShop{padding:10px;font-size:13px}
+ #cfPanel .cfShop b{font-size:17px}
+ #cfPanel .cfDelta{font-size:16px}
+}
