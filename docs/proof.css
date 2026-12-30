@@ -11,3 +11,25 @@
 .proofPanel .reachPick{background:white;padding:12px;border-radius:10px;margin:4px 0;flex-wrap:wrap}
 @media(max-width:460px){.proofPanel{padding:13px}.proofMeter{font-size:12px}#status{display:block;font-size:11px}}
 details.proofPanel>summary{display:list-item;cursor:pointer;font-weight:700;line-height:1.55;padding:6px 0;text-align:left;white-space:normal;word-break:keep-all}
+.tripCard button.startCompare,#sameStart{display:block;width:100%;margin-top:8px;border:1px solid #b7d9c9;border-radius:12px;background:#f0faf4;color:#0c5849;font-size:14px;font-weight:700;min-height:44px;height:auto;padding:10px;white-space:normal;line-height:1.45;word-break:keep-all}
+.tripCard button.startCompare:hover,#sameStart:hover,#walkChoices button:hover{background:#d5f1e5;border-color:#27866b}
+#walkChoices{display:grid;gap:12px;font-size:15px;line-height:1.55;word-break:keep-all;color:#143531}
+#walkChoices .chooseOrigin{background:#eef6f1;display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;font-size:14px;font-weight:700}
+#walkChoices select{flex:1;min-width:0;min-height:44px;font-size:16px}
+#walkChoices strong{display:block;font-size:19px;line-height:1.5;letter-spacing:-.045em}
+#walkChoices p{margin:0}
+#walkChoices button{display:grid;grid-template-columns:1fr auto;text-align:left;gap:6px;padding:15px;border:1px solid #dce6df;background:white;border-radius:16px;height:auto;white-space:normal;align-items:center;line-height:1.5}
+#walkChoices button b{font-size:16px;letter-spacing:-.035em}
+#walkChoices button b:nth-child(2){color:#06735f}
+#walkChoices button span,#walkChoices button small{grid-column:1/-1;font-size:13px;color:#42605a}
+#walkChoices button:focus-visible,.startCompare:focus-visible{outline:3px solid #16493e;outline-offset:2px}
+#walkChoices a{text-underline-offset:3px}
+#viaNote .walkCaution{white-space:normal;line-height:1.5;word-break:keep-all}
+@media(max-width:390px){#walkChoices button{padding:11px}#walkChoices button b{font-size:14px}.tripCard button.startCompare{font-size:13px}}
+
+#walkChoices{grid-template-columns:minmax(0,1fr);width:100%}
+#walkChoices button{width:100%;margin:0;min-width:0}
+#walkChoices button b:nth-child(2){white-space:nowrap}
+dialog:has(#walkChoices) h2{padding-right:40px}
+dialog:has(#walkChoices) *:has(>#walkChoices){padding-right:0;margin-right:0}
+.tripActions #sameStart{margin:0;padding:4px;color:white;background:#104e41}

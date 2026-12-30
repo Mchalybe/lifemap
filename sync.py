@@ -1,5 +1,19 @@
 """Run locally. The key stays in process memory. Publishes only minimal aggregate evidence."""
 import re,datetime,json,os,time,sys,pathlib,collections,urllib.request,urllib.error
+import email.utils, math
+def retry_delay(headers,attempt):
+    delay=2**(attempt+1)
+    raw=(headers or {}).get('Retry-After','').strip()
+    if raw.isdigit():
+        return max(delay,int(raw)) if len(raw)<9 else 61
+    if raw:
+        try:
+            until=email.utils.parsedate_to_datetime(raw)
+            return max(delay,math.ceil(until.timestamp()-time.time()))
+        except (TypeError,ValueError,OverflowError,OSError):
+            pass
+    return delay
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args): return None
 ROOT=pathlib.Path(__file__).resolve().parent
@@ -34,13 +48,16 @@ def sync(key,status=print):
     def fetch(path):
         req=urllib.request.Request('https://www.genrank.com/api/v2/'+path,headers={'Authorization':'Bearer '+key,'Accept':'application/json'})
         for attempt in range(3):
+            delay=2**(attempt+1)
             try:
                 with op.open(req,timeout=20) as r:return json.load(r)
             except urllib.error.HTTPError as e:
                 if e.code not in (429,500,502,503,504) or attempt==2:raise
+                delay=retry_delay(e.headers,attempt)
+                if delay>60:raise
             except urllib.error.URLError:
                 if attempt==2:raise
-            time.sleep(2**(attempt+1))
+            time.sleep(delay)
     dest=ROOT/'docs'/'feed.js'
     old=dest.read_text(encoding='utf8').strip() if dest.exists() else ''
     cache=json.loads(old.removeprefix('window.FEED=').rstrip(';')) if old else None
@@ -70,7 +87,8 @@ def sync(key,status=print):
         try:
             record=aggregate(fetch('questions/'+slug+'/results?language=ja'),slug)
             if record['week']==data['ja']['run']:data['ja']['gyudon']=record
-        except (OSError,ValueError,KeyError,TypeError):
+        except (OSError,ValueError,KeyError,TypeError) as exc:
+            if isinstance(exc,urllib.error.HTTPError) and exc.code in (401,403,429,503):raise
             status('규동 질문을 갱신하지 못해 공개 측정 주를 유지합니다.')
     for lang,slug in [('ko','restaurant-brands-best-general-3'),('ja','restaurant-brands-best-general-3-ja')]:
         if data[lang].get('burger',{}).get('week')==data[lang]['run']:continue
@@ -78,7 +96,8 @@ def sync(key,status=print):
             time.sleep(.4)
             result=aggregate(fetch('questions/'+slug+'/results?language='+lang),slug)
             if result['week']==data[lang]['run']:data[lang]['burger']=result
-        except (OSError,ValueError,TypeError,KeyError):
+        except (OSError,ValueError,TypeError,KeyError) as exc:
+            if isinstance(exc,urllib.error.HTTPError) and exc.code in (401,403,429,503):raise
             status('버거 질문은 기존 공개 자료를 사용합니다.')
     from guard import check
     for country in data.values():

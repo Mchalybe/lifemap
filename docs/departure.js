@@ -3,7 +3,7 @@ function gateLabel(d){
  if(d.manual)return '직접 지정';
  if(d.unnamed)return d.code+' 후보';
  const ko={東口:'동쪽',西口:'서쪽',南口:'남쪽',北口:'북쪽',中央口:'중앙',正面口:'정면'};
- return (ko[d.code]||d.code)+' 출구';
+ return (ko[d.code]||d.code)+(/^\d+$/.test(d.code)?'번 출구':' 출구');
 }
 function departureInfo(p,s,door,fromExit,pick,change){
  const menu=document.createElement('div');menu.className='gateMenu';
@@ -58,7 +58,7 @@ async function walkFromPoint(p,s,ll){
   record=[node,gap,s.g,s.b,s.ref,s.name,...s.ll];
  }
  if(record[1]>40)throw Error('매장 입구와 보행로 간격이 커요. 길찾기를 이용하세요.');
- const r=hotelRoute({...graph,shops:[record]},ll,p.title,p.zone);
+ const r=hotelRoute(projectWalkStart({...graph,shops:[record]},ll),ll,p.title,p.zone);
  const dest=r.opts[0];
  if(r.gap>28)throw Error('보행로에서 멀어요. 길 위를 다시 눌러 주세요.');
  if(!dest)throw Error('1.4km 이내로 연결되는 길이 없어요. 다시 선택하세요.');

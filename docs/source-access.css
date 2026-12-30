@@ -1,0 +1,15 @@
+#sourceHelp{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(410px,94vw);max-height:88dvh;height:fit-content;overflow:auto;background:#fff;color:#143632;border:0;padding:22px;border-radius:22px;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}
+#sourceHelp::backdrop{background:#062d2c99}
+#sourceHelp h2{font-size:21px;margin:5px 0 14px}
+#sourceHelp p{margin:10px 0;font-size:15px}
+#sourceHelp form{float:right}
+#sourceHelp button,#sourceHelp a,#sourceHelp input{box-sizing:border-box;display:block;width:100%;height:auto;min-height:44px;background:#eaf4ef;border:0;border-radius:12px;text-align:center;padding:12px;font:bold 15px/1.4 system-ui;color:#15473e;cursor:pointer}
+#sourceHelp form button{padding:8px 12px}
+#sourceHelp a{background:#114b40;color:white;margin:12px 0 7px;text-decoration:none}
+#sourceHelp input[hidden]{display:none}
+#sourceHelp b{display:block;overflow-wrap:anywhere}
+#sourceHelp div:not(:empty){padding:12px;background:#f5f7f4;border-radius:12px;color:#285248;font-size:14px}
+#sourceHelp small{display:block;text-align:center}
+#sourceHelp :focus-visible{outline:3px solid #ed5a34}
+section[id]{scroll-margin-top:24px}
+section[id]:target:has(a[href*="genrank.com"]){outline:2px solid #22816b;outline-offset:6px;border-radius:8px}

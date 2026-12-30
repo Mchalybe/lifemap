@@ -71,6 +71,11 @@ const pocket=(()=>{
   const actions=document.createElement('div');actions.className='tripActions';
   actions.innerHTML='<button id="directMap">지도에서 보기 <span>↗</span></button><button id="seeFit">'+(traits.length?hits+'/'+traits.length+' 일치':'추천 근거')+' ›</button>';
   box.append(actions);root.append(box);refresh();
+  if(s.door||gateChoices(p).length){
+   const quick=document.createElement('button');quick.className='startCompare';
+   quick.textContent=!s.door?'내 출구에서 가까운 매장 비교 ›':gateLabel(s.door)+(s.door.unnamed?'':' 후보')+'부터 '+s.door.m+'m · 다른 매장 비교 ›';
+   quick.onclick=()=>compareDeparture(p,i,s.door);box.append(quick);
+  }
   $('directMap').onclick=()=>atlas.meal(p,s,labels[s.b],()=>info(i,true),true,'solo');
   $('seeFit').onclick=()=>info(i,true);
  }
@@ -100,7 +105,7 @@ const pocket=(()=>{
    if(fromExit)line.textContent=p.title+(door.manual?'역 · 지정점부터 약 ':'역 · 출구부터 약 ')+Math.max(1,Math.ceil(door.m/75))+'분';
   }else if(!reviewed(p,s)?.indoor)line.textContent=p.title+'역 대표점 · '+approach(p,s);
   const startGap=fromExit?door.offset:p.gap;
-  const caveats=[];
+  const caveats=[walkDescription(p,s,fromExit?door:null)];
   if(fromExit)caveats.push(door.manual?'직접 지정 · 저장 안 됨':'역 내부 이동 제외');
   if(fromExit&&door.temporary)caveats.push('이번 지도에서만 사용');
   if(fromExit&&door.unnamed)caveats.push('방향은 추정');
@@ -118,10 +123,18 @@ const pocket=(()=>{
   const warning=reviewed(p,s);
   if(warning){const note=document.createElement('div');note.className='routeHint';note.textContent=warning.note;box.append(note)}
   const actions=document.createElement('div');actions.className='tripActions';
-  actions.innerHTML='<button class="routeReturn">'+({pair:'둘의 조건',solo:'추천 근거',saved:'저장 목록',meal:'메뉴 보기'}[kind])+'</button>'+link(pano(s.ll),'거리뷰')+link(walk(routeOrigin,s),'길찾기');
+  actions.innerHTML='<button class="routeReturn">'+({same:'출발점 비교',pair:'둘의 조건',solo:'추천 근거',saved:'저장 목록',meal:'메뉴 보기'}[kind])+'</button>'+link(pano(s.ll),'거리뷰')+link(walk(routeOrigin,s),'길찾기');
   if(kind==='pair')actions.firstChild.id='pairBack';
   actions.firstChild.onclick=open;
-  box.append(actions);box.append(departureInfo(p,s,door,fromExit,pick,d=>display(true,d)));panel.append(box);panel.scrollTop=0;refresh();
+  box.append(actions);
+  if(kind==='same')actions.firstChild.id='sameStart';
+  else if(fromExit&&s.g<4){
+   const compare=document.createElement('button');
+   compare.id='sameStart';compare.textContent='여기서 다른 '+['카페','편의점','생활잡화점','뷰티숍'][s.g]+'까지 비교하기 →';
+   compare.onclick=()=>compareDeparture(p,s.g,door);
+   box.append(compare);
+  }
+  box.append(departureInfo(p,s,door,fromExit,pick,d=>display(true,d)));panel.append(box);panel.scrollTop=0;refresh();
  }
  function list(){
   show('저장한 곳','<div id="places"></div>');

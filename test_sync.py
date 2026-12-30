@@ -3,6 +3,16 @@ from unittest.mock import patch
 import sync
 
 class TestRefresh(unittest.TestCase):
+    def test_rate_limit(self):
+        with patch('sync.time.time',return_value=0):
+            self.assertEqual(sync.retry_delay({'Retry-After':'Thu, 01 Jan 1970 00:00:20 GMT'},0),20)
+        for code,delay,expected in [(403,'9',[]),(429,'100',[]),(429,'11',[11,11]),(503,'invalid',[2,4])]:
+            with patch('sync.urllib.request.build_opener') as op,patch('sync.time.sleep') as sleep:
+                op.return_value.open.side_effect=sync.urllib.error.HTTPError('test',code,'test',{'Retry-After':delay},None)
+                with self.assertRaises(sync.urllib.error.HTTPError):
+                    sync.sync('grk_'+'mock',lambda _:None)
+                self.assertEqual([c.args[0] for c in sleep.call_args_list],expected)
+
     def test_invalid_entities(self):
         for value in ['<tag>', 'bad\nname', '__proto__']:
             with self.assertRaises(ValueError):

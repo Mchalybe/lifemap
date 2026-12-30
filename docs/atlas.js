@@ -118,14 +118,8 @@ const atlas=(()=>{
  function exitView(i){
   const s=current.stops[i],door=s?.door;
   if(!door)return;
-  const p=current.p,path=door.path;
-  const stops=current.stops.map((v,j)=>i===j?{...s,m:door.m,path}:null);
-  if(!$('stage').classList.contains('full'))$('expand').click();
-  viaMode=true;
-  paint({p,stops},stops.map(Boolean),limit,door);
-  $('street').textContent='출구 거리뷰 ↗';
-  $('viaNote').innerHTML=esc(current.p.title)+'역 · '+esc(door.code)+' 출구 → '+labels[s.b]+' '+door.m+'m　'+link(walk({center:door.ll},s),'길찾기');
-
+  const p=current.p;
+  meal(p,s,labels[s.b],()=>info(i,true),true,'solo',true);
  }
  $('expand').onclick=()=>{const full=$('stage').classList.toggle('full');$('expand').textContent=full?'닫기 ×':'크게 보기';document.body.classList.toggle('expanded',full);map.invalidateSize();
  if(!full&&viaMode){stopPick();viaMode=false;$('stage').classList.remove('hasTicket');map.invalidateSize({animate:false});$('street').textContent='역 거리뷰 ↗';$('viaNote').innerHTML='';paint(current,f,limit)}
@@ -182,13 +176,15 @@ const atlas=(()=>{
   L.popup({maxWidth:220}).setLatLng(e.latlng).setContent('<b>이 지점 둘러보기</b><p>'+link(pano(xy),'주변 거리뷰')+'　'+link(walk(lastPlot,{ll:xy}),'여기까지 걷기')+'</p><small>가까운 Google 촬영 위치가 열려요. 사진이 없는 곳도 있어요.</small>').openOn(map);
  });
  layer(mode);
- function meal(p,s,label,open,duo=false,kind=duo?'pair':'meal',startAtExit=false){
+ function meal(p,s,label,open,duo=false,kind=duo?'pair':'meal',startAtExit=false,chosenDoor=null){
   if(!$('stage').classList.contains('full'))$('expand').click();
   viaMode=true;
   stage.classList.add('hasTicket');
   stopPick();
-  const original=s.door||window.MEAL_EXITS?.[p.title]?.[s.ref];
-  function display(fromExit,door=original){
+  const original=chosenDoor||s.door||window.MEAL_EXITS?.[p.title]?.[s.ref];
+  let activeDoor=original;
+  function display(fromExit,door=activeDoor){
+   activeDoor=door;
    stopPick();
    const route=fromExit?{...s,m:door.m,path:door.path}:s;
    pocket.dock(p,s,label,open,kind,door,fromExit,display,()=>startPick(p,s,d=>display(true,d)));
