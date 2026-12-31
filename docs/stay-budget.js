@@ -3,6 +3,21 @@
 function stayPriceValid(p,station){
  return typeof window.priceApplies!=='function'||window.priceApplies(p,station)!==false;
 }
+function stayReplacement(original,result,products){
+ if(!['coffee','meal'].includes(original.group))return null;
+ const candidates=products.filter(p=>p.group===original.group&&Number.isInteger(p.yen)&&p.yen>0&&
+  result.byBrand.has(p.brand)&&stayPriceValid(p,result.station));
+ const distance=p=>result.byBrand.get(p.brand).m;
+ function priority(p){
+  if(p.brand===original.brand&&p.name===original.name)return 0;
+  if(p.brand===original.brand)return 1;
+  if(p.group==='coffee')return ['タリーズ','コメダ珈琲店','スターバックス','ドトール'].includes(p.brand)?2:3;
+  if(/규동|소고기 덮밥/.test(p.name))return 2;
+  if(/덮밥|도리아|정식|도시락|우동|소바/.test(p.name))return 3;
+  return 4;
+ }
+ return candidates.sort((a,b)=>priority(a)-priority(b)||distance(a)-distance(b)||a.yen-b.yen)[0]||null;
+}
 function stayEstimate(station,room,minutes,nights,party,basket,products,shops,reviews={}){
  const byBrand=new Map();
  for(const shop of shops){
@@ -70,7 +85,7 @@ function stayInit(){
  const defaults=['ドトール','すき家'].map((b,i)=>products.find(p=>p.brand===b&&p.group===['coffee','meal'][i])||products.find(p=>p.group===['coffee','meal'][i])).filter(Boolean);
  const state={stations:['오카치마치','우에노'].map((t,i)=>station(t)?t:stations[i%stations.length].title),
   rates:[12000,12500],minutes:[6,2],party:2,nights:3,basket:(defaults.length?defaults:[products[0]]).map(p=>item(p))};
- let alternatives=[[],[]],warning='';
+ let alternatives=[[],[]],warning='',exampleRates=[true,true];
  function load(data){
   if(!data||typeof data!=='object')return;
   if(valid(data.nights,30))state.nights=data.nights;
@@ -79,7 +94,9 @@ function stayInit(){
    if(station(data.stations?.[i])&&data.stations[i]!==state.stations[i]){
     state.stations[i]=data.stations[i];alternatives[i]=[];
    }
-   if(valid(data.rates?.[i],9999999,0))state.rates[i]=data.rates[i];
+   if(valid(data.rates?.[i],9999999,0)){
+    state.rates[i]=data.rates[i];exampleRates[i]=data.exampleRates?.[i]===true;
+   }
    if(valid(data.minutes?.[i],120,0))state.minutes[i]=data.minutes[i];
   }
   if(Array.isArray(data.basket)){
@@ -96,8 +113,14 @@ function stayInit(){
    }));
   }
  }
- try{load(JSON.parse(localStorage.getItem(key)))}catch{}
- const read=()=>JSON.parse(JSON.stringify({...state,alternatives}));
+ try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved&&Array.isArray(saved.rates)&&!saved.exampleRates)saved.exampleRates=saved.rates.map((r,i)=>r===state.rates[i]);
+  load(saved);
+  for(const i of [0,1])if(saved?.minutes?.[i]===null)state.minutes[i]=null;
+ }catch{}
+ const read=()=>JSON.parse(JSON.stringify({...state,alternatives,exampleRates,
+  minutes:state.minutes.map((m,i)=>direct?.get(i,station(state.stations[i]))?null:m)}));
  const shops=s=>[...s.opts,...window.MEALS?.[s.title]||[]];
  const basket=i=>state.basket.map((p,j)=>alternatives[i][j]?item(alternatives[i][j],p.qty,p.once):p);
  const option=(v,t,yes)=>'<option value="'+E(v)+'"'+(yes?' selected':'')+'>'+E(t)+'</option>';
@@ -109,7 +132,8 @@ function stayInit(){
   const options=[...byCity].map(([city,titles])=>'<optgroup label="'+E(city)+'">'+titles.map(t=>option(t,t+'역',t===state.stations[i])).join('')+'</optgroup>').join('');
   const field=(k,label,max)=>'<label>'+label+'<input type="number" inputmode="numeric" step="1" min="0" max="'+max+'" required data-stay="'+k+'" data-side="'+i+'" value="'+(state[k][i]??'')+'"></label>';
   return '<fieldset><legend>숙소 '+tag(i)+'</legend><label>가까운 역<select data-side="'+i+'" data-stay="stations">'+options+'</select></label>'+
-    field('rates','객실 1박 · 엔',9999999)+field('minutes','역까지 편도 · 분',120)+'</fieldset>';
+    field('rates','객실 1박 · 엔',9999999)+field('minutes','역까지 편도 · 분',120)+
+    (direct?'<button type="button" data-hotel-pick="'+i+'">숙소 위치 선택</button><small data-hotel-note="'+i+'"></small>':'')+'</fieldset>';
  };
  const groups={coffee:'따뜻한 커피',iced:'아이스커피',soy:'두유 음료',breakfast:'아침 식사',dessert:'디저트',meal:'식사',snack:'간식',water:'물',drink:'음료',beauty:'뷰티',goods:'생활용품',daily:'생활용품'};
  const onceByDefault=p=>['daily','goods','beauty'].includes(p.group);
@@ -125,17 +149,18 @@ function stayInit(){
    '<div class="sbDays">'+count('nights','박',30)+count('party','명',12)+'<span>객실 1개 기준</span></div>'+
    '<div class="sbHotels">'+hotel(0)+hotel(1)+'</div>'+
    '<div id="sbResult" role="status" aria-atomic="true"></div><button type="button" id="sbAccept" hidden>현재 장바구니로 다시 계산</button>'+
-   '<h3>한 사람의 장바구니</h3><p>두 숙소에서 같은 품목을 찾아요. 직접 대체품을 고를 수도 있어요.</p>'+
+   '<div id="sbOffers" hidden></div><h3>한 사람의 장바구니</h3><p>두 숙소에서 같은 품목을 찾아요. 직접 대체품을 고를 수도 있어요.</p>'+
    '<div id="sbItems"></div><button type="button" id="sbAdd">＋ 품목 추가</button>'+
    '<div id="sbStops"></div><details class="sbRules"><summary>계산 방법과 한계</summary>'+
    '<p>객실료는 일행 전체 1실, 매일 구매는 1박당 한 번, 한 번 구매는 여행 전체에 한 번으로 계산해요. 수량은 1인 기준이에요. 추가 인원 요금과 세금은 객실료에 포함해 입력하세요.</p>'+
    '<p>일행이 함께 각 매장에 따로 다녀오는 경우예요. 같은 매장에서는 여러 품목을 한꺼번에 사고, 여행 중 한 번 사는 품목은 첫날에 합쳐요. 같은 상품을 추가하면 수량을 합산해요. 매장 간 지름길은 반영하지 않아요.</p>'+
-   '<p>왕복 시간은 숙소에서 역까지 입력한 시간과 역 대표점에서 매장까지의 예상 도보 거리(분당 75m)를 합산해요. 거리 표시는 역과 매장 사이만 포함해요. 대기·층간 이동·식사 시간은 제외해요.</p>'+
+   '<p>숙소 위치를 고르면 역을 거치지 않고 숙소에서 매장까지 계산해요. 그 외에는 입력한 편도 시간과 역 대표점에서 매장까지의 예상 도보 시간을 합산하고, 거리 표시는 역과 매장 사이만 포함해요. 분당 75m 기준이며 대기·층간 이동·식사 시간은 제외해요.</p>'+
    '<p>수록된 매장 중 같은 브랜드의 가장 가까운 지점을 사용해요. 공식 시작가·온라인가가 포함되며 묶음 결제 시 세액이 달라질 수 있어요. 실제 지점별 가격, 재고, 영업 여부는 다를 수 있어요. 교통비 등 목록 밖 지출은 제외해요.</p></details>'+
    '<footer><span id="sbSaved"></span><button type="button" id="sbReset">예시로 초기화</button></footer>';
+  direct?.sync();
  }
  const el=id=>root.querySelector('#'+id);
- const initial={stations:['오카치마치','우에노'],rates:[12000,12500],minutes:[6,2],party:2,nights:3,basket:(defaults.length?defaults:[products[0]]).map(p=>item(p))};
+ const initial={stations:['오카치마치','우에노'],rates:[12000,12500],exampleRates:[true,true],minutes:[6,2],party:2,nights:3,basket:(defaults.length?defaults:[products[0]]).map(p=>item(p))};
  function summary(pair){
   const [a,b]=pair,different=basket(0).some((p,j)=>id(p)!==id(basket(1)[j]));
   const ready=a.complete&&b.complete&&!warning;
@@ -145,14 +170,49 @@ function stayInit(){
   const verdict=ready?(gap?'숙소 '+tag(cheaper)+'가 '+money(gap)+' 저렴해요':'두 숙소의 비용이 같아요'):
    warning|| (invalid?'객실료와 도보 시간을 확인해 주세요':'찾지 못한 품목이 있어 총액 비교를 보류했어요');
   const extra=ready?(minutes?'숙소 '+tag(faster)+'에서 총 '+num(minutes)+'분 덜 걸어요.':'총 도보 시간이 같아요.'):(invalid?'객실료는 0~9,999,999엔, 도보는 0~120분까지 정수로 입력하세요.':'아래 장바구니에서 대체품을 골라 보세요.');
-  const card=(r,i)=>'<div><small>'+tag(i)+' · '+E(r.station.title)+'역</small><b>'+(r.missing.length?'일부 미확인':money(r.total))+'</b>'+
-   '<span>객실 '+money(r.lodging)+'</span><span>상품 '+money(r.goods*state.party)+(r.missing.length?' + 미확인':'')+'</span>'+
+  const card=(r,i)=>'<div><small>'+tag(i)+' · '+E(r.station.title)+'역'+(r.hotel?' 인근 숙소 출발':' 경유')+'</small><b>'+(r.missing.length?'일부 미확인':money(r.total))+'</b>'+
+   '<span>객실 '+money(r.lodging)+(r.lodging!==null&&exampleRates[i]?' (예시)':'')+'</span><span>상품 '+money(r.goods*state.party)+(r.missing.length?' + 미확인':'')+'</span>'+
    '<span>상품 1인 '+money(r.goods)+(r.missing.length?' + 미확인':'')+'</span>'+
    (r.complete&&state.party>1?'<span>1인 총액 약 '+money(Math.round(r.total/state.party))+'</span>':'')+
    '<span>'+(r.missing.length?'확인된 매장만 ':'')+'왕복 '+r.visits+'회</span><strong>'+(r.walk===null?'시간 입력 필요':'약 '+num(r.walk)+'분')+'</strong></div>';
-  return '<small>'+state.nights+'박 · '+state.party+'명 전체 예상 · 표시가 기준'+(different?' · 숙소별 상품이 달라요':' · 동일 품목')+'</small>'+
+  const basis=state.rates.includes(null)?'객실료 입력 필요':exampleRates.some(Boolean)?'예시 객실료 포함':'입력한 객실료 기준';
+  return '<small>'+state.nights+'박 · '+state.party+'명 전체 예상 · '+basis+' · 상품 표시가'+(different?' · 숙소별 상품이 달라요':' · 동일 품목')+'</small>'+
    '<h3>'+E(verdict)+'</h3><p>'+extra+'</p><div class="sbPair">'+card(a,0)+card(b,1)+'</div>'+
-   (ready&&gap&&minutes&&faster!==cheaper?'<p class="sbTrade">덜 걷는 숙소 '+tag(faster)+'의 추가 비용은 일행 전체 10분당 약 '+money(Math.round(gap*10/minutes))+'이에요.</p>':'');
+   (ready&&gap&&minutes&&faster!==cheaper?'<p class="sbTrade">덜 걷는 숙소 '+tag(faster)+'의 추가 비용은 일행 전체 10분당 약 '+money(Math.round(gap*10/minutes))+'이에요.</p>':'')+
+   (pair.some(r=>r.hotel&&r.stops.length)?'<button type="button" id="sbWalkLink">숙소 도보 경로 보기 ↓</button>':'');
+ }
+ function offers(pair){
+  const box=el('sbOffers'),suggest=[],applied=[];
+  pair.forEach((r,i)=>state.basket.forEach((it,j)=>{
+   const p=products[id(it)],prev=alternatives[i][j],active=products[id(prev)]||p;
+   const line=r.lines[j];
+   const replacement=line?line.item:stayReplacement(p,r,products);
+   if(!replacement||line&&!prev)return;
+   const old=line?p:active;
+   const missing=!r.byBrand.has(old.brand)?'매장 미확인':!stayPriceValid(old,r.station)?'지역 가격 미확인':'직접 교체';
+   const shop=r.byBrand.get(replacement.brand);
+   const convenience=['7-ELEVEN','LAWSON','FamilyMart','MINISTOP'].includes(replacement.brand);
+   const detail='<div class="sbSwap"><small>'+tag(i)+' · '+E(r.station.title)+'역 · '+E(brand(old.brand)+' '+old.name)+' ('+missing+')</small>'+
+    '<b>→ '+(convenience?'편의점 ':'')+E(product(replacement))+'</b><small>'+ (r.hotel?'숙소':'역')+'에서 편도 '+shop.m+'m · '+source(replacement)+'</small></div>';
+   (line?applied:suggest).push({i,j,replacement,detail});
+  }));
+  box.hidden=!(suggest.length||applied.length);
+  const missing=pair.reduce((n,r)=>n+r.missing.length,0)-suggest.length;
+  box.innerHTML=(suggest.length?'<h4>같은 용도로 바꿔 볼까요?</h4><p>커피는 카페, 한 끼는 덮밥류를 우선하고 같은 순위에선 가까운 매장을 골랐어요. 양과 구성은 다를 수 있어요.</p>'+
+   suggest.map(s=>s.detail).join('')+
+   (missing?'<p>아직 '+missing+'건은 대체품을 직접 골라야 해요.</p>':'')+
+   '<button type="button" id="sbUseOffers">제안 '+suggest.length+'건 적용하고 비교하기</button>':'')+
+   (applied.length?'<h4>대체품 '+applied.length+'건 적용 중</h4>'+applied.map(s=>s.detail).join('')+
+    '<button type="button" id="sbUndoOffers">원래 상품으로 모두 되돌리기</button>':'');
+  if(suggest.length)el('sbUseOffers').onclick=()=>{
+   for(const {i,j,replacement} of suggest)alternatives[i][j]=id(replacement)===id(state.basket[j])?null:item(replacement);
+   showTotals();
+  };
+  if(applied.length)el('sbUndoOffers').onclick=()=>{alternatives=[[],[]];showTotals()};
+ }
+ function showTotals(){
+  paint(true);const result=el('sbResult');result.tabIndex=-1;
+  result.focus({preventScroll:true});result.scrollIntoView({block:'center'});
  }
  function row(it,j,pair){
   const p=products[id(it)];
@@ -163,7 +223,8 @@ function stayInit(){
    const reason=stayPriceValid(products[sel]||p,r.station)?'매장 미확인':'지역 가격 미확인';
    return '<div><label>'+tag(i)+' · '+(line?money(line.cost)+' / 인':reason)+
     (sel>=0?'<small>'+E(product(products[sel]))+'</small>':'')+
-    (opts?'<select aria-label="'+name+' 숙소 '+tag(i)+' 대체품" data-alt="'+j+'" data-side="'+i+'">'+option(-1,'원래 상품',sel<0)+opts+'</select>':'<span>대체품 없음</span>')+'</label></div>';
+    (opts||sel>=0?'<select aria-label="'+name+' 숙소 '+tag(i)+' 대체품" data-alt="'+j+'" data-side="'+i+'">'+option(-1,'원래 상품',sel<0)+
+     (sel>=0&&!line?option(sel,'확인 불가 · '+product(products[sel]),true):'')+opts+'</select>':'<span>대체품 없음</span>')+'</label></div>';
   }).join('');
   const missing=pair.some(r=>!r.lines[j]),alt=alternatives.some(a=>a[j]);
   const refs=[...new Set([p,...alternatives.map(a=>products[id(a[j])]).filter(Boolean)])];
@@ -178,28 +239,32 @@ function stayInit(){
  }
  function route(r,i){
   return '<div><h4>'+tag(i)+' · '+E(r.station.title)+'역</h4>'+
-   '<p>역 ↔ 매장 합계 '+num(r.meters)+'m'+(r.missing.length?' · 확인된 매장만':'')+'</p>'+
-   r.stops.map(({shop,visits})=>'<div class="sbStop"><span>'+E(brand(shop.b))+' · '+visits+'회<br><small>역에서 편도 '+shop.m+'m</small></span>'+
-    (typeof window.shopCheck==='function'?'<button type="button" data-shop="'+E(shop.b)+'" data-side="'+i+'">매장 보기</button>':'')+'</div>').join('')+
+   '<p>'+(r.hotel?'숙소':'역')+' ↔ 매장 합계 '+num(r.meters)+'m'+(r.missing.length?' · 확인된 매장만':'')+'</p>'+
+   r.stops.map(({shop,visits})=>'<div class="sbStop"><span>'+E(brand(shop.b))+' · '+visits+'회<br><small>'+(r.hotel?'숙소':'역')+'에서 편도 '+shop.m+'m</small></span>'+
+    (r.hotel||typeof window.shopCheck==='function'?'<button type="button" data-shop="'+E(shop.b)+'" data-ref="'+E(shop.ref)+'" data-side="'+i+'">매장 보기</button>':'')+'</div>').join('')+
    r.missing.map(it=>'<small>'+E(it.name)+(it.region?' · 지역 가격 미확인':' · 매장 미확인')+'</small>').join('')+'</div>';
  }
  function paint(editor=false,save=true){
+  direct?.sync();
   const focus=document.activeElement;
   const keep=root.contains(focus)&&focus.closest('#sbItems')?[...el('sbItems').querySelectorAll('button,select,summary')].indexOf(focus):-1;
   const open=[...root.querySelectorAll('details[data-more][open]')].map(d=>d.dataset.more);
   const pair=state.stations.map((t,i)=>{
-   const s=station(t);
-   return stayEstimate(s,state.rates[i],state.minutes[i],state.nights,state.party,basket(i),products,shops(s),window.routeReview);
+   const s=station(t),hotel=direct?.get(i,s);
+   const result=stayEstimate(s,state.rates[i],hotel?0:state.minutes[i],state.nights,state.party,basket(i),products,hotel?hotel.shops:shops(s),window.routeReview);
+   result.hotel=!!hotel;
+   return result;
   });
   el('sbResult').innerHTML=summary(pair);
+  offers(pair);
   el('sbAccept').hidden=!warning;
   if(editor){
    el('sbItems').innerHTML=state.basket.map((it,j)=>row(it,j,pair)).join('')||'<p>숙박비만 비교 중이에요.</p>';
    for(const k of open)root.querySelector('[data-more="'+k+'"]')?.setAttribute('open','');
    if(keep>=0)(el('sbItems').querySelectorAll('button,select,summary')[keep]||el('sbAdd')).focus({preventScroll:true});
   }
-  el('sbStops').innerHTML=state.basket.length?'<h3>함께 다녀올 매장</h3><p>숙소 → 역 → 매장 → 역 → 숙소가 한 번의 왕복이에요. 같은 매장은 하루 한 번만 방문해요.</p><div class="sbPair">'+pair.map(route).join('')+'</div>':'';
-  el('sbSaved').textContent='이 브라우저에만 저장해요.';
+  el('sbStops').innerHTML=state.basket.length?'<h3>함께 다녀올 매장</h3><p>숙소 위치를 고른 경우 매장까지 바로 왕복하고, 그 외에는 역을 거쳐요. 같은 매장은 하루 한 번만 방문해요.</p><div class="sbPair">'+pair.map(route).join('')+'</div>':'';
+  el('sbSaved').textContent='숙소 위치를 제외하고 이 브라우저에만 저장해요.';
   if(save&&!warning&&pair.every(p=>p.total!==null&&p.walk!==null)){
    const snapshot=read();
    try{localStorage.setItem(key,JSON.stringify(snapshot))}catch{el('sbSaved').textContent='기기에 저장할 수 없어요.'}
@@ -210,6 +275,7 @@ function stayInit(){
   if(!e.target.matches('input[data-stay]'))return;
   const {stay,side}=e.target.dataset;
   state[stay][side]=e.target.validity.valid?e.target.valueAsNumber:null;
+  if(stay==='rates')exampleRates[side]=false;
   paint(false);
  });
  root.addEventListener('change',e=>{
@@ -234,7 +300,16 @@ function stayInit(){
  root.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const {remove,shop,side}=b.dataset;
-  if(shop){window.shopCheck?.(state.stations[side],shop);return}
+  if(b.id==='sbWalkLink'){
+   const stops=el('sbStops');stops.tabIndex=-1;stops.focus({preventScroll:true});
+   stops.scrollIntoView({block:'start'});return;
+  }
+  if(shop){
+   const index=Number(side),title=state.stations[index];
+   if(direct?.get(index,station(title)))direct.show(index,shop);
+   else window.shopCheck?.(title,shop,b.dataset.ref);
+   return;
+  }
   if(b.id==='sbAccept'){warning='';paint(true);return}
   if(b.id==='sbAdd'){
    const p=products.find(q=>mapped.has(q.brand)&&state.basket.every(it=>id(it)!==id(q)))||products[0];
@@ -246,8 +321,15 @@ function stayInit(){
    paint(true);return;
   }
   if(b.id==='sbReset'){
-   load(initial);renderEditor();paint(true);root.querySelector('select').focus();
+   direct?.clear?.();load(initial);renderEditor();paint(true);root.querySelector('select').focus();
   }
+ });
+ const direct=window.hotelPicker?.(root,()=>state.stations,()=>{
+  for(const i of [0,1])if(direct.get(i,station(state.stations[i]))){
+   state.minutes[i]=null;
+   root.querySelector('input[data-stay="minutes"][data-side="'+i+'"]').value='';
+  }
+  paint(true);
  });
  window.stayRead=read;
  window.stayApply=data=>{

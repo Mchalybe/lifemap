@@ -39,7 +39,7 @@ function walkGraph(area,status){
  },1600);
  return request.finally(()=>clearTimeout(slow));
 }
-function hotelRoute(graph,center,title,zone){
+function hotelRoute(graph,center,title,zone,{maxDistance=1400,includeLL=false}={}){
  const [lat,lon]=center,[south,west,north,east]=graph.box;
  const sy=111000,sx=111320*Math.cos(lat*Math.PI/180);
  const edge=Math.min((lat-south)*sy,(north-lat)*sy,(lon-west)*sx,(east-lon)*sx);
@@ -55,7 +55,7 @@ function hotelRoute(graph,center,title,zone){
  let ways='';
  for(let k=0;k<graph.edges.length;k+=3){
   const u=graph.edges[k],v=graph.edges[k+1],w=graph.edges[k+2]/100;adj[u].push([v,w]);adj[v].push([u,w]);
-  if(Math.abs(points[u][0])<1100&&Math.abs(points[u][1])<1100)ways+='M'+points[u].join(' ')+'L'+points[v].join(' ');
+  if(!includeLL&&Math.abs(points[u][0])<1100&&Math.abs(points[u][1])<1100)ways+='M'+points[u].join(' ')+'L'+points[v].join(' ');
  }
  const cost=new Float64Array(n).fill(Infinity),prev=new Int32Array(n).fill(-1),heap=[];
  function push(node,d){
@@ -76,14 +76,21 @@ function hotelRoute(graph,center,title,zone){
  cost[start]=gap;push(start,gap);
  while(heap.length){
   const [u,d]=pop();if(d!==cost[u])continue;
-  for(const [v,w] of adj[u])if(d+w<=1400&&d+w<cost[v]){cost[v]=d+w;prev[v]=u;push(v,cost[v])}
+  for(const [v,w] of adj[u])if(d+w<=maxDistance&&d+w<cost[v]){cost[v]=d+w;prev[v]=u;push(v,cost[v])}
  }
  const best=new Map();
  for(const [node,off,g,b,ref,name,a,c] of graph.shops){
-  const m=Math.max(1,Math.round(cost[node]+off));if(m>1400||best.get(b)?.m<=m)continue;
+  // Direct routes filter unreliable connections before choosing a brand winner.
+  const key=includeLL?ref:b;
+  const m=Math.max(1,Math.round(cost[node]+off));if(m>maxDistance||best.get(key)?.m<=m)continue;
   const path=[[Math.round((c-lon)*sx),Math.round((lat-a)*sy)]];
-  for(let v=node;v!==-1;v=prev[v])path.push(points[v]);
-  path.push([0,0]);best.set(b,{m,b,g,ref,name,ll:[a,c],path,offset:Math.round(off),detour:m/Math.max(1,Math.hypot(...path[0]))});
+  const pathLL=includeLL?[[a,c]]:null;
+  for(let v=node;v!==-1;v=prev[v]){
+   path.push(points[v]);
+   if(pathLL)pathLL.push([south+graph.points[v*2]*1e-6,west+graph.points[v*2+1]*1e-6]);
+  }
+  path.push([0,0]);best.set(key,{m,b,g,ref,name,ll:[a,c],path,offset:Math.round(off),detour:m/Math.max(1,Math.hypot(...path[0]))});
+  if(pathLL){pathLL.push(center.slice());best.get(key).pathLL=pathLL.reverse()}
  }
  return {title,zone,center,stay:true,opts:[...best.values()],gap:Math.round(gap),edge,ways};
 }

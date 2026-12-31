@@ -35,6 +35,15 @@
 #stayBudget #sbResult{border-radius:18px;background:#143f38;color:#fff;padding:18px;margin-top:14px}
 #stayBudget [hidden]{display:none!important}
 #stayBudget .sbName{margin-top:5px}
+#stayBudget [data-hotel-pick]{margin-top:10px}
+#stayBudget [data-hotel-note]:not(:empty){margin-top:6px}
+#stayBudget #sbOffers{background:#fff6e8;border:1px solid #e6d6bf;border-radius:16px;padding:14px;margin-top:12px}
+#stayBudget #sbOffers h4{font-size:17px;margin:2px 0 5px}
+#stayBudget #sbOffers button+h4{margin-top:18px}
+#stayBudget #sbOffers a{color:#195440;text-underline-offset:3px}
+#stayBudget .sbSwap{display:grid;gap:3px;margin:10px 0;padding-top:10px;border-top:1px dashed #d6c6a5}
+#stayBudget .sbSwap b{line-height:1.5;color:#72351d}
+#stayBudget #sbUseOffers{background:#155442;color:white;margin-top:10px}
 #stayBudget #sbResult h3{margin:4px 0;font-size:22px}
 #stayBudget #sbResult :is(small,p){color:#d7eeea}
 #sbResult .sbPair{border-top:1px dashed #7b9b90;margin-top:13px;padding-top:13px}
@@ -43,6 +52,8 @@
 #sbResult .sbPair span{font-size:13px;line-height:1.7;color:#f0f6ee}
 #sbResult .sbPair strong{font-size:17px}
 #stayBudget #sbResult .sbTrade{margin-top:12px;font-size:13px}
+#stayBudget #sbWalkLink{margin-top:12px}
+#stayBudget #sbStops{scroll-margin-top:78px}
 #stayBudget article,#stayBudget #sbStops .sbPair>div{
  padding:14px;border-radius:16px;background:#fffefa;border:1px solid var(--sb-line);margin-top:10px
 }

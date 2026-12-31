@@ -38,6 +38,15 @@ window.foodPrices = [
  ['MINISTOP','고쿠우마 프라이드치킨','極旨フライドチキン',375,'snack','https://www.ministop.co.jp/syohin/products/detail017284.html','포장 단품 · 표시가 375.84엔, 일부 점포 제외'],
  ['MINISTOP','홋카이도 우유 소프트아이스크림','北海道ミルクソフト（食べるスプーン付）',345,'dessert','https://www.ministop.co.jp/syohin/products/detail046290.html','포장 단품 · 표시가 345.60엔, 할인 전'],
 
+ // A boxed meal is an explicit alternative, never evidence of a restaurant branch.
+ ['FamilyMart','파미마 김 도시락','ファミマ・ザ・海苔弁当',498,'meal','https://www.family.co.jp/goods/obento/0616461.html','편의점 포장 · 전국 출시, 매장별 재고 확인'],
+ ['FamilyMart','규동 덮밥 · 간사이','【関西】牛丼',598,'meal','https://www.family.co.jp/goods/obento/0736466.html','편의점 포장 · 간사이 판매점 한정'],
+ ['FamilyMart','규동 덮밥 · 주고쿠·시코쿠','【中国・四国】牛丼',598,'meal','https://www.family.co.jp/goods/obento/0737043.html','편의점 포장 · 주고쿠·시코쿠 판매점 한정'],
+ ['LAWSON','소금 양념 돼지갈비 도시락','旨塩だれの炙り豚カルビ弁当(麦入りご飯)',545,'meal','https://www.lawson.co.jp/recommend/original/detail/1534955_1996.html','편의점 포장 · 보리밥, 오키나와·내추럴 로손 제외'],
+ ['LAWSON','데리야키 타르타르 가라아게 도시락','おかズドン！照りタル鶏唐揚弁当',667,'meal','https://www.lawson.co.jp/recommend/original/detail/1535186_1996.html','편의점 포장 · 내추럴 로손 제외'],
+ ['MINISTOP','치킨가스 달걀 덮밥','親子チキンカツ重',537,'meal','https://www.ministop.co.jp/syohin/products/detail054631.html','편의점 포장 단품 · 표시가 537.84엔, 2026년 12월 22일 출시'],
+ ['7-ELEVEN','하마다 카레 도시락','浜田カレー',645,'meal','https://www.sej.co.jp/products/a/item/042990/','편의점 포장 단품 · 표시가 645.84엔, 2026년 12월 31일부터 순차 출시'],
+
  // Restaurants. The published single order is the comparison unit, not a set upgrade.
  ['すき家','규동 보통','牛丼 並盛',480,'meal','https://www.sukiya.jp/menu/in/gyudon/100100/','매장 기준 · 22시~다음 날 5시 심야 7% 추가'],
  ['松屋','소고기 덮밥 보통','牛めし 並盛',480,'meal','https://www.matsuyafoods.co.jp/matsuya/menu/gyumeshi/gyumeshi_hp_261013.html','매장 이용 시 미소국 제공'],
@@ -67,8 +76,12 @@ window.priceApplies=(()=>{
  const kanto='미토 우쓰노미야 다카사키 사이타마 지바 도쿄 요코하마';
  const koshinetsu='고후 나가노 니가타';
  const northEast=tohoku+' '+kanto+' '+koshinetsu;
- const west='도야마 가나자와 후쿠이 시즈오카 나고야 기후 욧카이치 오쓰 교토 오사카 고베 나라 와카야마';
+ const kansai='오쓰 교토 오사카 고베 나라 와카야마';
+ const west='도야마 가나자와 후쿠이 시즈오카 나고야 기후 욧카이치 '+kansai;
+ const chugokuShikoku='돗토리 마쓰에 오카야마 히로시마 시모노세키 도쿠시마 다카마쓰 마쓰야마 고치';
  const coverage=new Map([
+  ['https://www.family.co.jp/goods/obento/0736466.html',new Set(kansai.split(' '))],
+  ['https://www.family.co.jp/goods/obento/0737043.html',new Set(chugokuShikoku.split(' '))],
   ['https://www.sej.co.jp/products/a/item/041909',new Set((northEast+' '+west+' 마쓰에 히로시마 시모노세키 후쿠오카 사가 나가사키 구마모토 오이타 나하').split(' '))],
   ['https://www.ohsho.co.jp/menu/east/post.html',new Set(('삿포로 '+northEast).split(' '))],
   ['https://www.ohsho.co.jp/menu/west/post_374.html',new Set((west+' 오카야마 돗토리 도쿠시마 다카마쓰 마쓰야마 고치').split(' '))],
@@ -77,6 +90,7 @@ window.priceApplies=(()=>{
  ]);
  return (product,plot)=>{
   if(!product||!plot)return false;
+  if(product.url==='https://www.lawson.co.jp/recommend/original/detail/1534955_1996.html')return !!plot.city&&plot.city!=='나하';
   const cities=coverage.get(product.url);
   return !cities||cities.has(plot.city);
  };

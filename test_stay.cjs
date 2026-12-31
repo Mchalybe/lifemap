@@ -78,4 +78,31 @@ for(const p of catalog){
  assert.equal(result.lines[0].shop.b,p.brand);
 }
 console.log('Catalog entries checked:',catalog.length,'of which unmapped:',unmapped);
+const base=['ドトール','すき家'].map((brand,i)=>catalog.find(p=>p.brand===brand&&p.group===(i?'meal':'coffee')));
+const loss=[0,0,0,0],swaps={};
+for(const [i,s] of GEO.plots.entries()){
+ const items=base.map(p=>({...p,qty:1,once:false}));
+ const atStation=list=>estimate(s,12000,4,3,2,list,catalog,stores[i],routeReview);
+ const before=atStation(items);
+ loss[+!before.lines[0]+2*+!before.lines[1]]++;
+ const after=items.map((original,j)=>{
+  if(before.lines[j])return original;
+  const chosen=scope.stayReplacement(original,before,catalog);
+  assert.ok(chosen,s.title+' missing '+original.group);
+  assert.equal(chosen.group,original.group);
+  assert.ok(scope.window.priceApplies(chosen,s));
+  assert.ok(before.byBrand.has(chosen.brand));
+  swaps[chosen.brand]=(swaps[chosen.brand]||0)+1;
+  if(['오쓰','마쓰에'].includes(s.title)&&j===1)assert.ok(['FamilyMart','LAWSON','7-ELEVEN','MINISTOP'].includes(chosen.brand));
+  return {...chosen,qty:1,once:false};
+ });
+ const result=atStation(after);
+ assert.equal(result.complete,true,s.title);
+ assert.equal(result.total,36000+6*(after[0].yen+after[1].yen));
+ assert.equal(result.visits,3*new Set(result.lines.map(l=>l.shop.ref)).size);
+ assert.equal(before.complete,!!before.lines[0]&&!!before.lines[1]);
+ assert.equal(scope.stayReplacement(base[0],{...before,byBrand:new Map()},catalog),null);
+}
+assert.deepEqual(loss,[120,10,18,21]);
+console.log('Original availability [both,missing coffee,missing meal,missing both]',loss,'all complete after approval',swaps);
 console.log('Stay estimates:',GEO.plots.length,'stations,',hits,'complete and',missing,'incomplete for sample basket');
