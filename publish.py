@@ -51,22 +51,28 @@ def build():
     def get(key):
         import ast
         return ast.literal_eval(re.search(r'const '+key+r'=(.*?);',code).group(1).replace('null','None'))
-    brands=[x for row in get('lists') for x in row if x]
+    groups=get('lists')
+    brands=[x for row in groups for x in row if x]
     ko=get('kr')
     aliases=get('aka')
     cats=['카페','편의점','생활잡화','드러그스토어']
     guide=''
+    def source(lang,q):
+        return a('https://www.genrank.com/'+lang+'/q/'+q['slug'],'출처: GenRank.com')+' · 측정 주 '+h(q['week'])
+    references={}
     for i,cat in enumerate(cats):
         kr,ja=[feed[lang]['list'][i] for lang in ['ko','ja']]
-        def source(lang,q):
-            return a('https://www.genrank.com/'+lang+'/q/'+q['slug'],'출처: GenRank.com')+' · 측정 주 '+h(q['week'])
         src='<p>일본 '+source('ja-jp',ja)+'</p>'
         body=''
-        for b in get('lists')[i]:
+        for b in groups[i]:
             if not b:continue
             j=brands.index(b)
             count=max(ja['mentions'].get(x,0) for x in [b]+aliases.get(b,[]))
-            if not count:continue
+            references['brand-'+str(j)]=source('ja-jp',ja)
+            if not count:
+                # Keep shared brand URLs accurate even after a chain drops out of a weekly run.
+                page('brand-'+str(j),ko[j]+' 가까운 일본 역',ko[j]+' · 이번 측정 주에는 언급을 확인할 수 없어요.',src+a('category-'+str(i)+'.html',cat+' 체인 비교'))
+                continue
             rows=sorted((o['m'],k,o) for k,p in enumerate(plots) for o in p['opts'] if o['b']==b)
             locks=[-1]*4;locks[i]=j
             items=''
@@ -79,6 +85,7 @@ def build():
             page('brand-'+str(j),ko[j]+' 가까운 일본 역',label+' · '+str(len(rows))+'개 역에서 찾은 지점',src+a('category-'+str(i)+'.html',cat+' 체인 비교')+('<ul>'+items+'</ul>' if items else '<p>현재 조사 구역에서 연결된 지점이 없어요. 다른 체인을 선택해 보세요.</p>'))
         qlinks=''
         for lang,reg,q in [('한국','ko-kr',kr),('일본','ja-jp',ja)]:
+            references['q-'+q['slug']]=source(reg,q)
             title=lang+' '+(['카페','편의점 도시락','균일가 생활용품','드러그스토어'][i] if lang=='한국' else cat)+' 추천 질문'
             qlinks+=a('q-'+q['slug']+'.html',title)+'　'
             evidence='<p>'+source(reg,q)+'</p><p>정상 응답을 보낸 AI별로 답변에 해당하는 동일 표기를 한 번만 셉니다. 매출이나 품질을 뜻하지 않습니다. 한국과 일본 질문의 범위는 다를 수 있어요.</p>'
@@ -95,7 +102,8 @@ def build():
             archive+='<section id="'+h(row['slug'])+'"><h2>'+label+' · '+title+'</h2><p>'+source(reg,row)+' · 응답 AI '+str(row['models'])+'곳</p>'
             archive+='<ol>'+''.join('<li>'+h(n)+'　'+str(v)+' / '+str(row['models'])+'</li>' for n,v in sorted(row['mentions'].items(),key=lambda it:-it[1]))+'</ol></section>'
     page('measurements','한일 브랜드 언급 집계','GenRank.com API · 질문별 측정 주와 원본 링크',archive)
-    guide='<p>'+a('measurements.html','전체 질문 집계와 원본 링크')+'</p>'+guide
+    browse=a('directory.html','역·브랜드별 가이드 찾기 →')
+    guide='<p>'+browse+'　'+a('measurements.html','전체 질문 집계와 원본 링크')+'</p>'+guide
     from station_pages import generate
     generate(page,a,plots,feed,brands,ko,aliases,source)
     page('guide','일본 체인별 도보 가이드',f'일본 47개 도도부현 {len(plots)}개 역에서 평소 가던 가게를 찾아보세요.',guide)
@@ -103,7 +111,7 @@ def build():
     index=WEB/'index.html'
     s=index.read_text(encoding='utf-8-sig')
     s=re.sub('<meta property="og:image" content="[^"]*">','<meta property="og:image" content="'+h(url('cover.png'))+'">',s)
-    s=re.sub('<div id="guide">.*?</div>','<div id="guide"><a href="stations.html">일본 역별 도보 가이드 →</a>　<a href="guide.html">일본 체인별 도보 가이드 →</a><p>'+ '　'.join(a('category-'+str(i)+'.html',cat) for i,cat in enumerate(cats))+'</p>'+source('ja-jp',feed['ja']['list'][0])+' · 일본 카페</div>',s)
+    s=re.sub('<div id="guide">.*?</div>','<div id="guide">'+browse+'　<a href="stations.html">일본 역별 도보 가이드 →</a>　<a href="guide.html">일본 체인별 도보 가이드 →</a><p>'+ '　'.join(a('category-'+str(i)+'.html',cat) for i,cat in enumerate(cats))+'</p>'+source('ja-jp',feed['ja']['list'][0])+' · 일본 카페</div>',s)
     import subprocess,shutil
     if shutil.which('node'):
         morning=subprocess.check_output(['node',str(ROOT/'morning-render.cjs')]).decode('utf8')
@@ -122,12 +130,15 @@ def build():
     robots='User-agent: *\nAllow: /\n'
     if BASE:
         s=s.replace('</head>','<link rel="canonical" href="'+h(BASE+'/')+'"></head>')
+    index.write_text(s,encoding='utf8')
+    from directory_pages import build_directory
+    build_directory(WEB,plots,references,cover,url,BASE)
+    if BASE:
         robots+='Sitemap: '+BASE+'/sitemap.xml\n'
         from xml.sax.saxutils import escape
         entries=''.join('<url><loc>'+escape(url('' if p.name=='index.html' else p.name))+'</loc></url>' for p in sorted(WEB.glob('*.html')))
         (WEB/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+entries+'</urlset>',encoding='utf8')
     (WEB/'robots.txt').write_text(robots,encoding='utf8')
-    index.write_text(s,encoding='utf8')
 if __name__=='__main__':
     from guard import preflight
     preflight()

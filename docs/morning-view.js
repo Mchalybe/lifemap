@@ -35,14 +35,15 @@ function amFinding(d){
 function morningRender(start){
  const d=morningData(start.city),r=d.rows.find(x=>x.title===start.title);
  return '<section id="morning" aria-label="여행 첫날 아침 커피 고르기">'+
- '<div class="amIntro"><span class="amEdition">'+esc(r.city)+' · 혼자 떠난 여행의 첫 아침</span><h1>내일 아침, 커피는<br>어디서 마실까?</h1><p>메가커피 단골이라면, 일본에서도 꼭 지키고 싶은 건?</p><img src="morning.svg" alt=""></div>'+
+ '<div class="amIntro"><span class="amEdition">'+esc(r.city)+' · 혼자 떠난 여행의 첫 아침</span><h1>한국의 내 단골,<br>일본에선 어디?</h1><p>내일 아침 커피, 가격과 원두 중 더 중요한 건?</p><img src="morning.svg" alt=""></div>'+
  '<noscript><p>'+esc(r.title)+'역 · 도보 5분 · 350엔 이내</p></noscript><div class="amPick"><button id="amStation" aria-haspopup="dialog">'+esc(r.title)+'역 · 도보 5분 ▾</button>'+
  '<div class="amSwitch" role="group" aria-label="커피를 고르는 기준"><button data-am="price" aria-pressed="true">350엔 이내</button><button data-am="bean" aria-pressed="false">아라비카 원두</button></div>'+
  '<div id="amAnswer" aria-live="polite">'+amResult(r,'price',d)+'</div>'+
  '<div class="amActions"><button id="amRoute">걸어갈 길 보기 →</button><button id="amKeep">내일 아침 저장</button></div>'+
  '<small id="amCite">'+amSources()+'</small></div></section>'+
- '<button id="amFriend" hidden>친구도 같은 카페를 고를까?　둘이 비교하기 ↗</button>'+
  '<aside id="amReturn" hidden></aside>'+
+ '<button id="amFriend" hidden>이름을 가리고 둘이 비교하기 ↗</button>'+
  '<section id="amProof"><div id="amFinding" aria-live="polite">'+amFinding(d)+'</div><div class="experiment"><div id="amBars"></div><button id="amRaise" aria-pressed="false">'+(d.extra?'예산을 '+d.extra+'엔 늘리면?':'예산을 바꿔 보기')+'</button><button id="amAudit">역별 매장과 계산 근거 보기 ›</button></div></section>'+
+ '<section id="amTrip" aria-label="AI 최다 언급 체인과 내 여행 비교" tabindex="-1" hidden>'+tripRender(d,r,'price')+'</section>'+
  '<noscript><a href="guide.html">일본 체인과 매장 자료 열기</a></noscript>';
 }

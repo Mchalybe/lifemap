@@ -94,9 +94,56 @@ async function check(browser, width, height, keyboard) {
   throw e;
  } finally { await page.close(); }
 }
+// Verify that a shared choice survives ordering, export and a return visit.
+async function sharedOrder(browser) {
+ const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.name));
+ page.on('request',r=>{
+  if(/grk_|AIza|[?&](?:key|token|api_key)=/.test(r.url())||r.headers().authorization)errors.push('credential in request');
+ });
+ page.setDefaultTimeout(30000);
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.tap('#amJump');
+ const days=page.locator('[data-trip-days]');
+ await days.selectOption('7');
+ assert((await page.innerText('#amTrip')).includes('7잔'));
+ await page.tap('.tripCompare summary');
+ await page.tap('[data-trip-use]');
+ assert.equal(await days.inputValue(),'7');
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.tap('#amFriend');
+ const share=new URL(await page.inputValue('#cfUrl'));
+ const target=new URL(url);
+ assert.deepEqual([...share.searchParams.keys()],['coffee']);
+ target.search=share.search;
+ await page.goto(target.href,{waitUntil:'domcontentloaded'});
+ await page.tap('[data-coffee-option=B]');
+ await page.tap('[data-cf-plan=price]');
+ await page.tap('#cfTogether');
+ await page.tap('#amKeep');
+ assert.equal(await page.inputValue('#amCups'),'2');
+ assert.match(await page.innerText('#amPlan [lang=ja]'),/二つ/);
+ await page.selectOption('#amCups','1');
+ assert.match(await page.innerText('#amPlan [lang=ja]'),/一つ/);
+ await page.selectOption('#amCups','2');
+ await page.tap('#amSave');
+ await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.tap('#amSaved');
+ assert.equal(await page.inputValue('#amCups'),'2');
+ assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth&&document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1));
+ const [dl]=await Promise.all([page.waitForEvent('download'),page.tap('#amCalendar')]);
+ const contents=require('node:fs').readFileSync(await dl.path(),'utf8').replace(/\r\n /g,'');
+ assert.match(contents,/二つ/);
+ await dl.delete();
+ assert.deepEqual(errors,[]);
+ console.log('Trip, second station, blind pick, two-cup order, saved plan and calendar OK');
+ await page.close();
+}
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try{
+  await sharedOrder(browser);
   for(const dims of [[320,568,false],[390,844,false],[1366,768,true]])await check(browser,...dims);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message.slice(0,210));process.exitCode=1});

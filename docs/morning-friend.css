@@ -58,8 +58,19 @@
 #cfPanel .cfShop b{font-size:20px;line-height:1.35;letter-spacing:-.04em}
 #cfPanel .cfShop a{white-space:nowrap}
 #cfPanel .cfDelta{font-size:18px;color:#9d361d;font-weight:740;line-height:1.48}
+#cfPanel .cfChoices{display:grid;grid-template-columns:1fr 1fr;gap:4px;border:1px solid #adc3b6;padding:3px;border-radius:15px}
+#cfPanel .cfChoices button{background:transparent;font-size:15px;padding:8px 4px}
+#cfPanel .cfChoices [aria-pressed=true]{background:#174d40;color:white}
+#cfPanel #cfJoint{display:grid;gap:4px;padding:12px 14px;background:#fff3df;border-radius:14px}
+#cfJoint b{font-size:18px}
+#cfJoint span{font-size:14px}
+#cfPanel #cfJoint .cfDelta{font-size:15px}
+#cfPanel .cfSplit{border-top:1px dashed #ccb89a;margin-top:4px;padding-top:7px}
+#cfPanel .cfOrder{margin:0;background:#fff;border:1px solid #bdcec1;border-radius:12px;padding:0 13px}
+#cfPanel .cfOrder summary{display:list-item;cursor:pointer;padding:11px 0;min-height:46px;font-size:15px;font-weight:700}
+#cfPanel .cfOrder p{font-size:22px;word-break:normal;padding:0 0 12px}
 #cfPanel #cfStatus:empty{display:none}
-#cfPanel :is(button,a,input):focus-visible,#amFriend:focus-visible{outline:3px solid #bd471f;outline-offset:2px}
+#cfPanel :is(button,a,input,summary):focus-visible,#amFriend:focus-visible{outline:3px solid #bd471f;outline-offset:2px}
 @media(hover:hover){
  #cfPanel button:hover{background:#deece1;border-color:#478979}
  #cfPanel .cfMain:hover{background:#0b3f36}

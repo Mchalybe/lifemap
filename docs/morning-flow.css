@@ -1,6 +1,6 @@
 /* Only one task at a time. Keep the original planner intact for shared station links. */
-body.amView:not(.expanded) main>:not(#amTabs,#morning,#amReturn,#amFriend,#amProof,#amFoot,footer,noscript){display:none!important}
-body:not(.amView) :is(#morning,#amReturn,#amFriend,#amProof,#amFoot){display:none!important}
+body.amView:not(.expanded) main>:not(#amTabs,#morning,#amReturn,#amFriend,#amProof,#amTrip,#amFoot,footer,noscript){display:none!important}
+body:not(.amView) :is(#morning,#amReturn,#amFriend,#amProof,#amTrip,#amFoot){display:none!important}
 body.amView header nav :is(#pocketOpen,#share,#save,#about,#navMore){display:none!important}
 body.amView header nav #extraNav{position:static;display:flex;width:auto;padding:0;border:none;background:none;box-shadow:none;visibility:visible}
 body.amView header nav .watchDemo{color:#164c41;background:transparent;font-size:14px;padding:4px}
@@ -24,7 +24,7 @@ body.amView header nav .watchDemo{color:#164c41;background:transparent;font-size
 #amProof button,#amPlan button{width:100%}
 #amProof #amRaise,#amPlan #amSave{background:#154f43;color:white;margin:5px 0}
 #amProof #amAudit{background:transparent;text-decoration:underline;text-underline-offset:4px}
-#amFoot{display:flex;align-items:center;gap:25px;margin:18px 0 30px}
+#amFoot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin:18px 0 30px}
 #amMore{flex:none;border:1px solid #c0d3c5}
 #amReturn{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#e6efe6;margin:0 0 12px;border-radius:12px}
 #amSaved{text-align:left}
@@ -50,7 +50,16 @@ body.amView header nav .watchDemo{color:#164c41;background:transparent;font-size
  #amFinding p{font-size:14px}
 }
 
-#amFriend:not([hidden]){display:block;width:100%;color:#155546;text-align:center;background:none;margin:-10px 0 12px;min-height:46px;white-space:normal;line-height:1.4;font-size:14px;font-weight:680}
+#amFriend:not([hidden]){display:flex;width:100%;white-space:normal;background:none;margin:0 0 12px}
+#amFoot a{flex:none;font-size:14px;line-height:1.5;display:inline-flex;align-items:center;min-height:44px;color:#155546;text-underline-offset:4px}
+#amFoot p{flex:1 1 350px}
+#amReturn:not([hidden]){border:1px solid #c6d9cd}
+#amTabs{justify-content:flex-start}
+#amTabs #amJump{margin-left:auto;border:0;color:#9e3218}
+#amJump[hidden]{display:none}
+#amTrip{scroll-margin-top:12px}
+#amTrip:focus-visible{outline:2px solid #a03219;outline-offset:2px}
+@media(max-width:380px){#amTabs{gap:12px}#amTabs button{font-size:13px}}
 #amFriend:hover{text-decoration:underline;text-underline-offset:4px}
 
 #amAnswer strong span{display:block}
@@ -58,3 +67,7 @@ body.amView header nav .watchDemo{color:#164c41;background:transparent;font-size
 @media(min-width:920px){#amAnswer strong span{display:inline-block}#amAnswer strong span::before{content:' · ';padding-inline:3px}}
 
 #amPlan p[lang=ja]{word-break:normal;overflow-wrap:anywhere;line-break:strict;min-width:0;max-width:100%}
+
+.amCups{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.amCups select{font:inherit;min-height:44px;border:1px solid #8bb2a4;background:#fff;color:#154f43;border-radius:10px;padding:6px}
+.amCups output{font-weight:750;color:#a4371b}

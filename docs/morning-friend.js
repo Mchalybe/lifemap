@@ -1,5 +1,18 @@
 /* Share a public station and two public offers. No saved plans, user IDs or responses.
    The compact encoding keeps the choice out of preview text. It is not a secret. */
+// Distances are individual walks from the same station, not a combined route.
+function morningPair(row,cap,mine,friend,choice){
+ const offers={price:row?.cheap,bean:row?.arabica};
+ const same=mine===friend;
+ const key=choice??(same?mine:row?.both?'bean':'price');
+ if(![350,415].includes(cap)||![mine,friend,key].every(k=>['price','bean'].includes(k))||
+    (same&&key!==mine)||!offers.price||!offers.bean||offers.price.ref===offers.bean.ref||
+    !Object.values(offers).every(s=>Number.isFinite(s.price)&&s.price>0&&s.m>0&&s.m<=375))return null;
+ const shop=offers[key],total=2*shop.price;
+ const change=k=>({yen:shop.price-offers[k].price,metres:shop.m-offers[k].m});
+ return {key,shop,total,same,mine:change(mine),friend:change(friend),
+  excess:Math.max(0,shop.price-cap),both:shop.price<=cap&&shop.arabica};
+}
 (() => {
  const choose=(row,mode)=>mode==='bean'?row.arabica:row.cheap;
  const valid=(row,cap,mode)=>row&&[350,415].includes(cap)&&['bean','price'].includes(mode)&&
@@ -20,9 +33,9 @@
   url.searchParams.set('coffee',pack(row,cap,mode));
   return url.href;
  }
- const heading=(row,cap)=>'<div class="cfMeta">'+esc(row.title)+'역 · 도보 5분 · 예산 '+cap+'엔</div>';
+ const heading=(row,cap)=>'<div class="cfMeta">'+esc(row.title)+'역 · 도보 5분 · 한 잔 예산 '+cap+'엔</div>';
  const sources=()=>'<small class="cfSource">'+amSources(false)+'</small>';
- const note='<small>역 대표점에서 출발하는 예상 거리예요. 따뜻한 커피 소형 표시가 기준이며 지점별 가격과 취급 여부가 다를 수 있어요.</small>';
+ const note='<small>역 대표점에서 출발하는 예상 거리예요. 따뜻한 소형 커피의 표시가로 계산해요. 시작가와 취급 여부는 지점마다 다를 수 있어요.</small>';
  function render(title,body){
   show(title,'<section id="cfPanel">'+body+'</section>');
   const h=$('heading');h.tabIndex=-1;h.focus({preventScroll:true});
@@ -35,19 +48,46 @@
   function reveal(key){
    const mine=choose(row,key),other=choose(row,key==='price'?'bean':'price');
    const otherLabel=key===mode?'다른 후보':'친구의 선택';
-   const dp=mine.price-other.price,dm=mine.m-other.m;
-   const compared=(dp?Math.abs(dp)+'엔 '+(dp>0?'더 비싸요':'더 저렴해요'):'가격이 같아요')+
-    ' · '+(dm?Math.abs(dm)+'m '+(dm>0?'더 걸어요':'덜 걸어요'):'거리가 같아요');
+   let plan=morningPair(row,cap,key,mode);
+   const change=({yen,metres})=>[
+    yen?Math.abs(yen)+'엔 '+(yen>0?'더 내요':'절약'):'가격 동일',
+    metres?Math.abs(metres)+'m '+(metres>0?'더 걸어요':'덜 걸어요'):'거리 동일'
+   ].join(' · ');
    function result(s,name){
     return '<div class="cfShop"><small>'+name+'</small><b>'+esc(s.label)+'</b>'+
      '<div>'+link(s.url,price(s))+'<br>'+distance(s)+'</div><small>'+taste(s)+'</small></div>';
    }
    render(key===mode?'같은 커피를 골랐어요':'서로 다른 커피를 골랐어요',
     heading(row,cap)+'<div class="cfShops">'+result(mine,key===mode?'둘의 선택':'내 선택')+
-    result(other,otherLabel)+'</div><p class="cfDelta">'+esc(mine.label)+' 선택 시 '+esc(other.label)+'보다<br>'+compared+'</p>'+
-    '<button class="cfMain" id="cfUse">'+(preview?'링크 보내기로 돌아가기':'내가 고른 가게 보기 →')+'</button>'+
+    result(other,otherLabel)+'</div>'+
+    (plan.same?'':'<div class="cfChoices" role="group" aria-label="함께 갈 곳 고르기">'+
+     '<button data-cf-plan="price">예산 지키기</button><button data-cf-plan="bean">원두 지키기</button></div>')+
+    '<div id="cfJoint" aria-live="polite" aria-atomic="true"></div>'+
+    '<details class="cfOrder"><summary>두 잔 주문하기 · 일본어</summary><p lang="ja" id="cfJapanese"></p></details>'+
+    (preview||plan.same?'':'<button class="cfMain" id="cfTogether"></button>')+
+    '<button id="cfUse" class="'+(plan.same?'cfMain':'')+'">'+(preview?'링크 보내기로 돌아가기':plan.same?esc(mine.label)+' · 두 잔으로 보기 →':'내 선택 한 잔만 보기 →')+'</button>'+
     '<p class="cfNotice">'+(preview?'미리보기에서는 내가 보낸 선택과 비교해요.':'내 선택은 친구에게 자동으로 전송되지 않아요.')+'</p>'+note+sources());
-   $('cfUse').onclick=()=>{if(preview){preview();return}modal.close();callback(row.index,key,cap)};
+   const toggles=$('cfPanel').querySelectorAll('[data-cf-plan]');
+   function draw(){
+    const {shop,total,same,excess,both}=plan;
+    toggles.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cfPlan===plan.key)));
+    const who=plan.key===key?'친구':'나';
+    const delta=same?'둘 다 처음 선택 그대로예요.':who+'만 변경 · '+change(who==='친구'?plan.friend:plan.mine);
+    const condition=both?'한 잔 예산과 아라비카를 모두 충족해요.':
+     excess?'한 잔 예산을 '+excess+'엔'+(shop.from?' 이상':'')+' 넘어요.':'예산 안에 들지만 아라비카 여부는 미확인이에요.';
+    const split=!same&&excess?'표시가 기준 분담 예시 · 예산을 고른 사람 '+cap+'엔 + 원두를 고른 사람 '+(total-cap)+'엔':'';
+    $('cfJoint').innerHTML='<b>'+esc(shop.label)+' · 같은 메뉴 두 잔 '+total+'엔'+(shop.from?'부터':'')+'</b>'+
+     '<span>'+distance(shop)+(shop.floor?' · '+esc(shop.floor):'')+'</span><p class="cfDelta">'+delta+'</p>'+
+     '<small>'+condition+'</small>'+(split?'<small class="cfSplit">'+split+'</small>':'');
+    $('cfJapanese').textContent=menus[0][lists[0].indexOf(shop.b)][4]+'を二つお願いします。';
+    if(!preview&&!same){
+     $('cfTogether').textContent=shop.label+' · 두 잔으로 보기 →';
+    }
+   }
+   toggles.forEach(b=>b.onclick=()=>{plan=morningPair(row,cap,key,mode,b.dataset.cfPlan);draw()});
+   draw();
+   if(!preview&&!plan.same)$('cfTogether').onclick=()=>{modal.close();callback(row.index,plan.key,cap,2)};
+   $('cfUse').onclick=()=>{if(preview){preview();return}modal.close();callback(row.index,key,cap,plan.same?2:1)};
   }
   const option=(key,n)=>{
    const s=choose(row,key);
@@ -72,7 +112,7 @@
   const url=target(row,cap,mode),picked=choose(row,mode);
   function send(){
    render('친구는 뭘 고를까?',heading(row,cap)+
-    '<p>내 선택은 <b>'+esc(picked.label)+' · '+price(picked)+'</b>예요. 친구가 가격과 거리를 보고 한 잔을 고르면 두 사람의 선택을 비교해요.</p>'+
+    '<p>내 선택은 <b>'+esc(picked.label)+' · '+price(picked)+'</b>예요. 친구가 커피를 고르면 함께 갈 곳과 두 잔 가격, 누가 얼마나 더 걸을지 볼 수 있어요.</p>'+
     '<button class="cfMain" id="cfCopy">비교 링크 복사</button>'+
     (typeof navigator.share==='function'?'<button id="cfShare">다른 앱으로 보내기</button>':'')+
     '<button id="cfPreview">친구 화면 미리보기</button>'+

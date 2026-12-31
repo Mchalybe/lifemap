@@ -2,6 +2,30 @@
 import json, os, re, subprocess, datetime
 from pathlib import Path
 import guard, publish, sync
+from directory_pages import metadata
+from urllib.parse import urlsplit
+import xml.etree.ElementTree as ET
+
+def verify_directory(root,base):
+    pages={p.name:p for p in root.glob('*.html')}
+    directory=pages['directory.html'].read_text(encoding='utf8')
+    links=set(re.findall(r'class="destination" href="([^"]+)"',directory))
+    if links!=set(pages)-{'directory.html'}:raise ValueError('Directory page links are incomplete')
+    for name in ('guide.html','index.html'):
+        if 'href="directory.html"' not in pages[name].read_text(encoding='utf8'):
+            raise ValueError('Missing directory navigation in '+name)
+    seen=[set(),set(),set()]
+    for name,path in pages.items():
+        title,description,image=metadata(path)
+        asset=Path(urlsplit(image).path).name
+        if not (root/asset).is_file():raise ValueError('Missing preview for '+name)
+        for index,value in enumerate([title,description,asset]):
+            if value in seen[index]:raise ValueError('Duplicate search metadata for '+name)
+            seen[index].add(value)
+    if base:
+        urls=[e.text for e in ET.parse(root/'sitemap.xml').iter() if e.tag.endswith('}loc')]
+        expected={base+'/'+('' if name=='index.html' else name) for name in pages}
+        if set(urls)!=expected or len(urls)!=len(expected):raise ValueError('Sitemap does not match public pages')
 
 def verify_sources(data):
     archive=(web/'measurements.html').read_text(encoding='utf8')
@@ -41,6 +65,7 @@ def main():
     health.write_text(flags,encoding='utf8')
     if not failed:
         publish.build()
+        verify_directory(web,publish.BASE)
     else:
         print('::warning::Refresh failed. Serving last verified snapshot.')
     links=verify_sources(data)
@@ -57,7 +82,7 @@ def main():
         subprocess.run(['node','--check',str(p)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     subprocess.run(['node','test_evidence.cjs'],check=True)
     subprocess.run(['node','test_morning.cjs']+([] if failed else ['--fresh']),check=True)
-    for test in ['test_routes.cjs','test_compare.cjs','test_lens.cjs','test_alarm.cjs']:
+    for test in ['test_routes.cjs','test_compare.cjs','test_lens.cjs','test_alarm.cjs','test_trip.cjs','test_friend.cjs']:
         subprocess.run(['node',test],check=True)
     guard.verify([p for p in web.rglob('*') if p.is_file()])
     print('Verified pages',len(list(web.glob('*.html'))))
