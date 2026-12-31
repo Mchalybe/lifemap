@@ -4,9 +4,9 @@ const diningMenus={...moreDishes,
  '松屋':['마쓰야','소고기 덮밥 보통','牛めしの並盛',480,'덮밥','https://www.matsuyafoods.co.jp/matsuya/menu/gyumeshi/gyumeshi_hp_261013.html'],
  '吉野家':['요시노야','규동 보통','牛丼の並盛',498,'덮밥','https://www.yoshinoya.com/menu/gyudon/gyu-don/'],
  'かつや':['가쓰야','돈가스 덮밥 우메','カツ丼の梅',682,'돈가스','https://www.arclandservice.co.jp/katsuya/menu/'],
- 'やよい軒':['야요이켄','돼지고기 생강구이 정식','しょうが焼定食',890,'정식','https://www.yayoiken.com/menu_list/view/13/672'],
+ 'やよい軒':['야요이켄','돼지고기 생강구이 정식','しょうが焼定食',null,'정식','https://www.yayoiken.com/menu_list/'],
  '丸亀製麺':['마루가메 제면','가케우동 보통','かけうどんの並',390,'면','https://jp.marugame.com/menu/udon/kake/'],
- '餃子の王将':['교자노오쇼','군만두 6개 단품','餃子',363,'만두','https://www.ohsho.co.jp/menu/east/post.html'],
+ '餃子の王将':['교자노오쇼','군만두 6개 단품','餃子',null,'만두','https://www.ohsho.co.jp/menu/'],
  '日高屋':['히다카야','중화소바','中華そば',420,'면','https://hidakaya.hiday.co.jp/hits/ja/menu/1/detail/1.html'],
  'モスバーガー':['모스버거','피시버거 단품','フィッシュバーガー',430,'버거','https://www.mos.jp/menu/category/?c_id=1']
 };
@@ -30,11 +30,18 @@ try{
  const a=JSON.parse(localStorage.getItem('life:meal'));
  if(a&&['전체',...Object.values(diningMenus).map(r=>r[4])].includes(a.kind)&&[500,700,900,1200].includes(a.cap)&&[1,2,3,4].includes(a.people)&&['취향순','거리순','가격순','AI 언급순'].includes(a.order)&&[3,5,8,10,15].includes(a.walk))dinner={kind:a.kind,cap:a.cap,people:a.people,order:a.order,walk:a.walk,tags:traitOptions(a.kind).filter(t=>Array.isArray(a.tags)&&a.tags.includes(t)),profile:Number.isInteger(a.profile)&&mealProfiles[a.profile]?a.profile:0};
 }catch{}
+// Never substitute another region's menu if the local price or the catalogue is missing.
+function regionalDish(q,brand){
+ const dish=diningMenus[brand];
+ if(brand!=='餃子の王将'&&brand!=='やよい軒')return dish;
+ const item=window.foodPrices?.find(p=>p.brand===brand&&p.group==='meal'&&window.priceApplies?.(p,q));
+ return item?[dish[0],dish[1],dish[2],item.yen,dish[4],item.url]:dish;
+}
 function dinnerRows(p,pref=dinner){
  const rows=[];
  for(const q of [p,...plots.filter(o=>o!==p&&o.city===p.city)]){
   for(const s of window.MEALS?.[q.title]||[]){
-   const dish=s.b==='ちゃんぽん亭'&&s.name.includes('ビエラ大津店')?['오미 짬뽄테이','채소 짬뽄','近江ちゃんぽん',770,'면','https://tabelog.com/shiga/A2501/A250101/25008360/dtlmenu/']:diningMenus[s.b];
+   const dish=s.b==='ちゃんぽん亭'&&s.name.includes('ビエラ大津店')?['오미 짬뽄테이','채소 짬뽄','近江ちゃんぽん',770,'면','https://tabelog.com/shiga/A2501/A250101/25008360/dtlmenu/']:regionalDish(q,s.b);
    if(!dish||pref.kind!=='전체'&&dish[4]!==pref.kind)continue;
    const ok=!reviewed(q,s)?.indoor&&dish[3]!=null&&s.m<=pref.walk*75&&dish[3]<=pref.cap;
    const tier=q===p?(ok?0:2):(ok?1:3);
@@ -109,7 +116,7 @@ function openDinner(){
     '<div><button data-eat="'+k+'">지도에 경로 표시</button>'+link(pano(s.ll),'거리뷰')+link(walk(q,s),'길찾기')+'</div></article>';
   }).join('');
   if($('mealRows').firstElementChild)$('mealRows').firstElementChild.after($('mealInsight'));
-  $('mealSources').innerHTML='<small>세금 포함 매장 식사 표시가 예시 · 같은 메뉴를 인원수만큼 계산해요. 교자노오쇼는 동일본 가격, 야요이켄은 도쿄 메뉴 기준입니다. 지점별 가격·심야 할증·휴무·실제 판매는 현장에서 확인하세요. 메뉴 특징은 대표 메뉴 기준이며 가격 미확인 시 주문표로 가격을 문의해요. 역마다 체인별 한 지점, 편도 1,400m 이내 표본입니다. 식당은 기존 네 업종의 주간 방문 점수와 별도로 계산해요. <a href="meals.js" download>© OpenStreetMap contributors · 경로 자료</a></small>';
+  $('mealSources').innerHTML='<small>세금 포함 매장 식사 표시가 예시 · 같은 메뉴를 인원수만큼 계산해요. 교자노오쇼는 권역별 가격을, 야요이켄은 도쿄에서만 확인한 가격을 써요. 지점별 가격·심야 할증·휴무·실제 판매는 현장에서 확인하세요. 메뉴 특징은 대표 메뉴 기준이며 가격 미확인 시 주문표로 가격을 문의해요. 역마다 체인별 한 지점, 편도 1,400m 이내 표본입니다. 식당은 기존 네 업종의 주간 방문 점수와 별도로 계산해요. <a href="meals.js" download>© OpenStreetMap contributors · 경로 자료</a></small>';
   $('mealRows').onclick=e=>{
    const el=e.target.closest('button');if(!el)return;
    const r=results[+(el.dataset.eat??el.dataset.mealfile)];if(!r)return;

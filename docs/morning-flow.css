@@ -1,5 +1,5 @@
 /* Only one task at a time. Keep the original planner intact for shared station links. */
-body.amView:not(.expanded) main>:not(#amTabs,#morning,#amReturn,#amFriend,#amProof,#amTrip,#amFoot,footer,noscript){display:none!important}
+body.amView:not(.expanded) main>:not(#travelPlan,#amTabs,#morning,#amReturn,#amFriend,#amProof,#amTrip,#amFoot,footer,noscript){display:none!important}
 body:not(.amView) :is(#morning,#amReturn,#amFriend,#amProof,#amTrip,#amFoot){display:none!important}
 body.amView header nav :is(#pocketOpen,#share,#save,#about,#navMore){display:none!important}
 body.amView header nav #extraNav{position:static;display:flex;width:auto;padding:0;border:none;background:none;box-shadow:none;visibility:visible}

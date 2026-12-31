@@ -117,6 +117,12 @@ const pocket=(()=>{
    if(fromExit)line.textContent=p.title+(door.manual?'역 · 지정점부터 약 ':'역 · 출구부터 약 ')+Math.max(1,Math.ceil(door.m/75))+'분';
   }else if(!reviewed(p,s)?.indoor)line.textContent=p.title+'역 대표점 · '+approach(p,s);
   const startGap=fromExit?door.offset:p.gap;
+  if(typeof shopCheck==="function"&&p.title&&s.ref&&!p.stay){
+   const visit=document.createElement('button');
+   visit.type='button';visit.textContent='영업시간 · 출구 확인';
+   visit.onclick=()=>window.shopCheck(p.title,s.b,s.ref);
+   box.append(visit);
+  }
   const caveats=[walkDescription(p,s,fromExit?door:null)];
   if(fromExit)caveats.push(door.manual?'직접 지정 · 저장 안 됨':'역 내부 이동 제외');
   if(fromExit&&door.temporary)caveats.push('이번 지도에서만 사용');

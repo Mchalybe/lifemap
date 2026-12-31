@@ -136,7 +136,7 @@
     '<label class="amCups">같은 메뉴로 <select id="amCups"><option value="1">한 잔</option><option value="2">두 잔</option></select><output id="amTotal"></output></label>'+
     '<div class="amWhen"><label>방문일<input id="amDate" type="date" min="'+nowJST()+'" value="'+(existing&&plan.date>=nowJST()?plan.date:nowJST(1))+'"></label>'+
     '<label>일본 시간<input id="amClock" type="time" value="'+(existing?plan.time:'08:30')+'"></label></div>'+
-    '<button id="amSave">'+(existing?'저장한 일정 변경':'이 기기에 저장')+'</button>'+
+    '<div id="amHours" role="status"></div><button id="amSave">'+(existing?'저장한 일정 변경':'이 기기에 저장')+'</button>'+
     '<button id="amCalendar">캘린더에 추가할 파일 받기 ↓</button><div role="status" id="amMessage"></div>'+
     '<small>한 건만 저장해요. 캘린더 파일을 열어 등록하고 알림을 허용해 주세요. 방문 전 영업시간을 확인하세요.</small>'+
     '<div class="amLinks">'+link(candidate.url,'메뉴 확인')+link(url,'길찾기')+'</div></div>');
@@ -153,6 +153,11 @@
    paint();
   };
   updateOrder();
+  const refreshHours=()=>{
+   if(typeof storeTime!=='undefined')$('amHours').innerHTML=storeTime.summary(shop,$('amDate').value,$('amClock').value);
+  };
+  $('amDate').oninput=$('amClock').oninput=refreshHours;
+  refreshHours();
   function details(){
    const date=$('amDate').value,time=$('amClock').value;
    if(!date||!time||!(Date.parse(date+'T'+time+':00+09:00')>Date.now())){
@@ -175,6 +180,8 @@
   };
  }
  function view(am){
+  document.body.classList.remove('planning');
+  $('travelPlan').hidden=true;press($('planOpen'),false);
   document.body.classList.toggle('amView',am);
   press($('amHome'),am);press($('amPlanner'),!am);
   window.dispatchEvent(new Event('resize'));

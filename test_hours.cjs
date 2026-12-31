@@ -1,0 +1,57 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const src=name=>fs.readFileSync(__dirname+'/docs/'+name+'.js','utf8');
+const scope={window:{},esc:t=>String(t).replaceAll('<','&lt;'),link:(url,text)=>'<a href="'+url+'">'+text+'</a>'};
+vm.runInNewContext(src('store-time')+'\nthis.clock=storeTime',scope);
+const {lookup,check,summary}=scope.clock;
+const doutor={ref:'node/992577004',h:'24/7'},tullys={ref:'node/5225709525'},star={ref:'node/3611686644'};
+const expect=(s,d,t,v)=>assert.equal(check(s,d,t),v,[s?.ref,s?.h,d,t,v].join(' '));
+assert(lookup(doutor).url.includes('1010120'));
+assert.equal(lookup({h:'24/7'}).stamp,'2026-12-29');
+expect(doutor,'2027-01-04','07:29','out');
+expect(doutor,'2027-01-04','07:30','in');
+expect(doutor,'2027-01-09','20:59','in');
+expect(doutor,'2027-01-09','21:00','out');
+expect(doutor,'2027-01-10','14:00','out');
+expect(doutor,'2027-03-21','14:00','out');
+for(const day of ['2026-05-06','2026-09-22','2027-01-11','2027-03-22']){
+ expect(doutor,day,'07:59','out');
+ expect(doutor,day,'08:00','in');
+ expect(doutor,day,'20:00','out');
+}
+expect(tullys,'2027-01-05','07:00','in');
+for(const d of ['2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']){
+ for(const s of [doutor,tullys,{h:'24/7'}])expect(s,d,'09:00','special');
+}
+expect(star,'2026-12-30','10:00','special');
+expect(star,'2026-12-31','22:00','out');
+expect(star,'2027-01-01','07:59','out');
+expect(star,'2027-01-01','08:00','in');
+expect(star,'2027-01-01','22:00','out');
+expect(star,'2027-01-02','22:29','in');
+expect(star,'2027-01-03','22:30','out');
+expect(star,'2027-01-04','07:00','in');
+assert(summary(star,'2027-01-02','07:00').includes('특별 영업 08:00~22:30'));
+const shift={h:'Mo-Fr 17:00-02:00; Sa 10:00-17:00; Su off'};
+expect(shift,'2027-01-09','01:59','in');
+expect(shift,'2027-01-09','02:00','out');
+expect(shift,'2027-01-09','10:00','in');
+expect(shift,'2027-01-10','00:00','out');
+expect({h:'Mo-Su 06:00-26:00'},'2027-01-09','01:59','in');
+expect({h:'Mo-Su 06:00-26:00'},'2027-01-09','02:00','out');
+expect({h:'Mo-Fr 10:30-21:00, Sa-Su 10:00-21:00'},'2027-01-09','10:00','in');
+expect({h:'Fr-Mo 12:00-00:00'},'2027-01-09','23:59','in');
+expect({h:'Mo-Su,PH 10:00-14:00, 16:00-21:00'},'2027-01-11','15:00','out');
+expect({h:'Mo-Fr 11:00-20:00; Sa-Su,PH 12:00-14:00'},'2027-01-11','11:30','out');
+expect({h:'Mo-Fr 11:00-20:00'},'2027-01-11','11:30','special');
+expect({h:'24/7'},'2027-01-11','00:00','in');
+expect({h:'Mo-Su 11:00-20:00; PH off'},'2027-01-11','11:30','out');
+for(const h of ['',null,'Mo-Su by appointment','Mo-Fr 11:00-20:00; ?','Mo 10:00-35:00','Mo 10:00-19:65','11:00+','XX 09:00-13:00'])expect({h},'2027-01-04','12:00','unknown');
+for(const d of ['2027-02-29','2028-02-01','','2027-04-31','2027-1-2'])expect(doutor,d,'10:00','unknown');
+for(const t of ['24:00','08:60','12:00:00','9:15',''])expect(doutor,'2027-01-04',t,'unknown');
+scope.window.mealHours={'way/7':['08:00-11:00','2026-12-30']};
+const meal={ref:'way/7',h:'24/7'};
+expect(meal,'2027-01-04','12:00','out');
+assert.equal(lookup(meal).stamp,'2026-12-30');
+assert.match(summary(meal,'2027-01-04','08:00'),/data-open-state="in".*openstreetmap.org\/way\/7/);
+assert(!summary({ref:'node/bad',h:'<b onload=alert()>'},'2027-01-04','09:00').includes('<b onload'));
+console.log('Store hours verified: official exceptions, Japanese holidays, overnight shifts, invalid and missing values');

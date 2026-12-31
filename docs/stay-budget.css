@@ -1,0 +1,83 @@
+#stayBudget {
+ --sb-ink:#163e38;--sb-leaf:#185746;--sb-muted:#45665e;--sb-line:#c9d8cc;
+ max-width:760px;margin:0 auto;padding:clamp(12px,3vw,30px);font-size:15px;
+ color:var(--sb-ink);line-height:1.5;text-align:left;letter-spacing:-.025em;
+ word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+#stayBudget *{box-sizing:border-box;min-width:0}
+#stayBudget header,#stayBudget footer{display:block;position:static;height:auto;background:none;padding:0;border:0;margin:0;color:inherit}
+#stayBudget header small{color:#98411e;font-size:13px;font-weight:800}
+#stayBudget :is(h2,h3,h4,p){margin:0;padding:0;color:inherit}
+#stayBudget h2{font-size:clamp(24px,4vw,32px);letter-spacing:-.05em;line-height:1.3;margin:6px 0 10px}
+#stayBudget h3{font-size:21px;letter-spacing:-.04em;margin:26px 0 6px}
+#stayBudget p{font-size:14px;color:var(--sb-muted);line-height:1.6}
+#stayBudget :is(small,label){display:block;color:var(--sb-muted);font-size:13px}
+#stayBudget :is(button,select,input){
+ display:block;padding:9px 10px;border:1px solid var(--sb-line);
+ color:var(--sb-ink);background:#fff;min-height:44px;height:auto;width:100%;
+ max-width:100%;border-radius:10px;font:inherit;font-size:16px;line-height:1.35;
+ letter-spacing:-.03em;min-width:0;white-space:normal
+}
+#stayBudget select{appearance:auto;text-overflow:ellipsis;white-space:nowrap}
+#stayBudget button{font-weight:740;color:var(--sb-leaf);font-size:14px;background:#edf5ef}
+#stayBudget input:invalid{border:2px solid #b83d19}
+#stayBudget :is(button,select,summary){cursor:pointer}
+#stayBudget :is(button,select,input,summary,a):focus-visible{outline:3px solid #bf552b;outline-offset:2px}
+#stayBudget :is(.sbDays,.sbPick,.sbQty,.sbStop,footer){display:flex;gap:8px;align-items:center}
+#stayBudget .sbDays{margin:16px 0 14px}
+#stayBudget .sbDays select{width:86px;font-weight:680}
+#stayBudget .sbDays span{font-size:13px;color:var(--sb-muted)}
+#stayBudget :is(.sbHotels,.sbPair){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#stayBudget fieldset{margin:0;border-radius:16px;border:1px solid var(--sb-line);padding:0 14px 14px;background:#fffdf7}
+#stayBudget legend{font-weight:780;font-size:16px;padding:0 4px}
+#stayBudget label{font-weight:620;margin-top:9px}
+#stayBudget label :is(select,input){margin-top:3px}
+#stayBudget #sbResult{border-radius:18px;background:#143f38;color:#fff;padding:18px;margin-top:14px}
+#stayBudget [hidden]{display:none!important}
+#stayBudget .sbName{margin-top:5px}
+#stayBudget #sbResult h3{margin:4px 0;font-size:22px}
+#stayBudget #sbResult :is(small,p){color:#d7eeea}
+#sbResult .sbPair{border-top:1px dashed #7b9b90;margin-top:13px;padding-top:13px}
+#sbResult .sbPair :is(span,b,strong){display:block}
+#sbResult .sbPair b{font-size:clamp(17px,3vw,23px);margin:3px 0;color:#ffdb99}
+#sbResult .sbPair span{font-size:13px;line-height:1.7;color:#f0f6ee}
+#sbResult .sbPair strong{font-size:17px}
+#stayBudget #sbResult .sbTrade{margin-top:12px;font-size:13px}
+#stayBudget article,#stayBudget #sbStops .sbPair>div{
+ padding:14px;border-radius:16px;background:#fffefa;border:1px solid var(--sb-line);margin-top:10px
+}
+#stayBudget .sbPick select{flex:1}
+#stayBudget .sbPick button{width:52px;color:#98411e;background:none}
+#stayBudget .sbQty{margin:8px 0 10px;flex-wrap:wrap}
+#stayBudget .sbQty select:first-of-type{width:145px}
+#stayBudget .sbQty select:last-of-type{width:80px}
+#stayBudget .sbQty b{margin-left:auto;font-size:14px}
+#stayBudget details{display:block;background:none;margin:0;padding:0;height:auto;border:0;border-top:1px dashed var(--sb-line);border-radius:0}
+#stayBudget summary{display:list-item;list-style:revert;padding:11px 0;min-height:44px;font-size:14px;color:var(--sb-leaf);font-weight:680}
+#stayBudget details p,#stayBudget details label{margin:0 0 10px}
+#stayBudget details a{color:var(--sb-leaf);font-weight:750;text-underline-offset:3px}
+#stayBudget details label span{margin-left:8px;color:#98411e}
+#stayBudget #sbAdd{margin-top:12px;background:var(--sb-leaf);color:#fff;font-size:16px}
+#stayBudget .sbStop{padding:9px 0;border-top:1px solid var(--sb-line);justify-content:space-between;flex-wrap:wrap}
+#stayBudget .sbStop button{width:auto}
+#stayBudget #sbStops p{margin:4px 0 10px}
+#stayBudget .sbRules{margin-top:18px}
+#stayBudget footer{margin-top:12px;font-size:13px;color:var(--sb-muted);justify-content:space-between}
+#stayBudget footer button{width:auto}
+@media(max-width:480px){
+ #stayBudget{padding:10px 4px}
+ #stayBudget :is(.sbHotels,.sbPair){gap:7px}
+ #stayBudget fieldset,#stayBudget article,#stayBudget #sbStops .sbPair>div{padding:7px}
+ #stayBudget #sbResult{padding:12px}
+ #stayBudget #sbResult h3{font-size:19px}
+ #stayBudget :is(select,input){padding:8px 5px}
+ #stayBudget .sbQty select:first-of-type{width:123px}
+ #stayBudget .sbQty select:last-of-type{width:70px}
+ #stayBudget .sbQty{gap:6px}
+ #stayBudget .sbQty b{font-size:13px}
+ #stayBudget .sbStop button{width:100%}
+}
+@media(max-width:340px){
+ #stayBudget .sbDays select{width:70px}
+ #stayBudget .sbPair span{font-size:12px}
+}

@@ -1,0 +1,37 @@
+body.amView.planning main>:is(#morning,#amProof,#amTrip,#amFriend,#amReturn,#amFoot):not([hidden]),body.planning #amTabs #amJump,#travelPlan[hidden],#travelPlan [hidden]{display:none!important}
+#travelPlan{color:#153f35;line-height:1.58;word-break:keep-all;overflow-wrap:anywhere;width:100%;margin:auto;max-width:1060px}
+.planMode{display:flex;gap:6px;padding:8px 0 16px}
+.planMode button,#myRoutine button{padding:9px 14px;border-radius:14px;min-height:44px;background:#e4eee6;color:#164939;font-weight:700;font-size:14px}
+.planMode button[aria-pressed=true],#myRoutine button:is([aria-pressed=true],:hover){background:#154d40;color:white}
+#visit,.storeTime{overflow-wrap:anywhere;word-break:keep-all;line-height:1.6}
+.visitFields,#myRoutine :is(.rpFields,.rpTabs,.rpActions){display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.visitFields label,#myRoutine label{flex:1 1 120px;min-width:0;font-size:14px}
+.visitFields input,#myRoutine :is(input,select){display:block;border:1px solid #648377;color:#173e34;background:white;min-height:46px;border-radius:10px;padding:7px;width:100%;min-width:0;max-width:100%;font-size:16px}
+.storeTime{padding:12px;border-radius:14px;background:#edf2ed;margin:12px 0;font-size:15px;color:#204437}
+.storeTime[data-open-state=out],#myRoutine .rpMiss{color:#993418;background:#fff1e8}
+#visit article,.rpProducts article,.rpRanks article{padding:16px 0;border-bottom:1px solid #ccd9d1;margin-bottom:10px}
+#visit small,#myRoutine small,.storeTime small{display:block;font-size:13px;line-height:1.6}
+.visitLinks{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+#visit a,.storeTime a,#myRoutine a{color:#07634d;text-decoration:underline}
+@media(max-width:530px){
+ #amTabs{gap:6px;justify-content:space-between;padding:0}
+ #amTabs button{font-size:clamp(12px,3.75vw,14px);padding:0;letter-spacing:-.04em}
+ #amTabs #amJump{margin-left:0}
+ .planMode button{flex:auto;font-size:13px;padding:8px}
+}
+#myRoutine{max-width:940px;margin:0 auto;padding:12px 0 42px}
+#myRoutine h2,#myRoutine h3{margin:12px 0 6px;line-height:1.4;letter-spacing:-.035em}
+#myRoutine p{margin:6px 0 12px;color:#49635a;font-size:15px}
+#myRoutine :is(.rpPicks,.rpProducts,.rpRanks){display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+#myRoutine .rpProducts article,#myRoutine .rpRanks article{display:flex;flex:1 1 265px;flex-direction:column;align-items:flex-start;padding:18px;border:1px solid #cfdcd0;background:#fffdf7;border-radius:18px;margin:0;min-width:0}
+#myRoutine .rpProducts article small{flex:1;margin-bottom:12px;color:#49635a}
+#myRoutine .rpProducts article button,#myRoutine .rpRanks details{width:100%}
+#myRoutine .rpPicks button{background:#ffedd5;color:#893719;text-align:left}
+#myRoutine details{border-top:1px solid #d3ddd4;padding:10px 0}
+#myRoutine summary{cursor:pointer;min-height:40px;padding-top:6px;font-weight:bold}
+#myRoutine .rpRanks p{padding:10px;border-radius:10px}
+#myRoutine .rpRanks .rpMiss{color:#903219}
+#myRoutine .rpRanks button{display:block;margin-top:6px}
+#myRoutine #rpResults{scroll-margin-top:65px}
+#myRoutine #rpStatus{color:#99421d;font-weight:700}
+#travelPlan :focus-visible,#visit :focus-visible{outline:3px solid #be512b;outline-offset:2px}
