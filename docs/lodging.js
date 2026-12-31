@@ -82,7 +82,9 @@ function hotelRoute(graph,center,title,zone,{maxDistance=1400,includeLL=false}={
  for(const [node,off,g,b,ref,name,a,c] of graph.shops){
   // Direct routes filter unreliable connections before choosing a brand winner.
   const key=includeLL?ref:b;
-  const m=Math.max(1,Math.round(cost[node]+off));if(m>maxDistance||best.get(key)?.m<=m)continue;
+  const distance=cost[node]+off;
+  if(!Number.isFinite(distance)||distance>maxDistance)continue;
+  const m=Math.max(1,Math.round(distance));if(best.get(key)?.m<=m)continue;
   const path=[[Math.round((c-lon)*sx),Math.round((lat-a)*sy)]];
   const pathLL=includeLL?[[a,c]]:null;
   for(let v=node;v!==-1;v=prev[v]){
@@ -90,9 +92,14 @@ function hotelRoute(graph,center,title,zone,{maxDistance=1400,includeLL=false}={
    if(pathLL)pathLL.push([south+graph.points[v*2]*1e-6,west+graph.points[v*2+1]*1e-6]);
   }
   path.push([0,0]);best.set(key,{m,b,g,ref,name,ll:[a,c],path,offset:Math.round(off),detour:m/Math.max(1,Math.hypot(...path[0]))});
-  if(pathLL){pathLL.push(center.slice());best.get(key).pathLL=pathLL.reverse()}
+  if(pathLL){
+   pathLL.push(center.slice());
+   const roadCm=Math.round((cost[node]-gap)*100);
+   Object.assign(best.get(key),{pathLL:pathLL.reverse(),roadMeters:Math.round(roadCm/100),
+    detour:distance/Math.max(1,Math.hypot((c-lon)*sx,(lat-a)*sy))});
+  }
  }
- return {title,zone,center,stay:true,opts:[...best.values()],gap:Math.round(gap),edge,ways};
+ return {title,zone,center,stay:true,opts:[...best.values()],gap:Math.round(gap),edge,ways,...(includeLL?{start}: {})};
 }
 function zoneFor(ll){
  const distance=p=>Math.hypot((ll[0]-p.center[0])*111000,(ll[1]-p.center[1])*88000);

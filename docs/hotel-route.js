@@ -11,9 +11,13 @@ window.hotelPaths=function hotelPaths(graph,originLL,plot){
  const meters=(a,b)=>Math.hypot((a[0]-b[0])*111000,(a[1]-b[1])*sx(a[0]));
  const node=i=>[south+pts[i*2]*1e-6,west+pts[i*2+1]*1e-6];
  const valid=i=>Number.isInteger(i)&&i>=0&&i<pts.length/2;
+ if(!pts.every(Number.isFinite))throw Error('보행로 좌표를 확인할 수 없어요.');
  for(let i=0;i<graph.edges.length;i+=3){
   const e=graph.edges;
   if(!valid(e[i])||!valid(e[i+1])||!Number.isFinite(e[i+2])||e[i+2]<=0)throw Error('보행로 연결 정보를 확인할 수 없어요.');
+  // Rounding to microdegrees can move an endpoint by about 7 cm in Japan.
+  const chord=meters(node(e[i]),node(e[i+1]));
+  if(chord-e[i+2]/100>Math.max(.3,chord*.01))throw Error('보행로 거리 정보가 좌표와 일치하지 않아요.');
  }
  const plots=(window.GEO?.plots||[]).filter(p=>p.zone===plot?.zone);
  if(plot&&!plots.includes(plot))plots.push(plot);
@@ -53,15 +57,45 @@ window.hotelPaths=function hotelPaths(graph,originLL,plot){
  }
  const net=projectWalkStart({...graph,shops},originLL);
  const result=hotelRoute(net,originLL,plot?.title,plot?.zone,{maxDistance:2000,includeLL:true});
- if(result.gap>40)throw Error('숙소에서 보행로까지 40m를 넘어요. 도로와 가까운 다른 숙소를 골라 주세요.');
+ // A projected point belongs to one original edge only. At a crossing, an
+ // equally near edge without a shared node may be on another level.
+ const split=result.start===pts.length/2;
+ const anchors=split?[net.edges.at(-6),net.edges.at(-2)]:[result.start];
+ const startNode=[south+net.points[2*result.start]*1e-6,west+net.points[2*result.start+1]*1e-6];
+ const startGap=meters(originLL,startNode);
+ if(startGap>40)throw Error('숙소와 보행로 연결이 40m를 넘어요. 입구를 다시 지정해 주세요.');
+ let caution=false;
+ const scale=sx(originLL[0]),e=graph.edges;
+ const adjacent=new Set();
+ if(!split)for(let i=0;i<e.length;i+=3){
+  if(e[i]===result.start)adjacent.add(e[i+1]);
+  if(e[i+1]===result.start)adjacent.add(e[i]);
+ }
+ for(let i=0;i<e.length;i+=3){
+  const a=e[i],b=e[i+1];
+  if(anchors.includes(a)||anchors.includes(b))continue;
+  const x=(west-originLL[1]+pts[a*2+1]*1e-6)*scale,y=(south-originLL[0]+pts[a*2]*1e-6)*111000;
+  const dx=(pts[b*2+1]-pts[a*2+1])*scale*1e-6,dy=(pts[b*2]-pts[a*2])*.111;
+  if(Math.abs(x)>Math.abs(dx)+startGap+2||Math.abs(y)>Math.abs(dy)+startGap+2)continue;
+  const t=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));
+  // When the other foot is exactly the next node on the same walk, both
+  // choices already share a verified connection rather than a crossing.
+  if((t===0&&adjacent.has(a))||(t===1&&adjacent.has(b)))continue;
+  const difference=Math.hypot(x+t*dx,y+t*dy)-startGap;
+  if(Math.abs(difference)<=.2)throw Error('숙소 근처 보행로가 겹쳐요. 실제 입구가 있는 길을 지도에서 다시 지정해 주세요.');
+  if(difference<2)caution=true;
+ }
  const best=new Map();
  for(const t of result.opts){
   const path=t.pathLL,start=meters(originLL,path[1]),end=meters(t.ll,path.at(-2));
+  const connectors=start+end;
   if(start>40||!Number.isFinite(start)||!Number.isFinite(t.m)||t.m>2000||t.m+2<meters(originLL,t.ll)||
-     (t.m>180&&t.detour>2.2)||t.m-start-end<1)continue;
+     (t.m>180&&t.detour>2.2)||t.roadMeters<1||(connectors>10&&connectors>t.roadMeters))continue;
+  const walkNote=caution?'숙소 근처에 가까운 보행로가 여럿이에요. 입구가 있는 쪽을 확인하세요.':
+   connectors>30||connectors>t.m/3?'입구까지 추정한 구간이 길어요. 실제 출입구를 확인하세요.':'';
   const info=meta.get(t.ref);
   if(!best.has(t.b)||best.get(t.b).m>t.m)
-   best.set(t.b,{...t,h:info?.h,kind:info?.kind,startGap:Math.round(start),endGap:Math.round(end)});
+   best.set(t.b,{...t,h:info?.h,kind:info?.kind,startGap:Math.round(start),endGap:Math.round(end),walkNote});
  }
  const routes=[...best.values()];
  if(!routes.length)throw Error('숙소에서 2km 안에 연결을 확인한 매장이 없어요. 다른 숙소를 선택해 주세요.');

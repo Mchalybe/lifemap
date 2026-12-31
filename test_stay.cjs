@@ -9,6 +9,20 @@ const basket=[{...goods[0],qty:2},{...goods[1],qty:1,once:true},{...goods[2],qty
 const shops=[{b:'A',ref:'far',m:200},{b:'A',ref:'near',m:100},{b:'B',ref:'other',m:150}];
 const calc=(list=basket,physical=shops,review={})=>estimate(station,12000,4,3,2,list,goods,physical,review);
 const sample=calc();
+const dates=scope.stayDates;
+assert.equal(dates('2028-02-28','',2,'2028-02-01').checkout,'2028-03-01');
+assert.equal(dates('2027-12-31','',3,'2027-12-01').checkout,'2028-01-03');
+assert.equal(dates('2027-12-31','2028-01-04',3,'2027-12-01','nights').nights,4);
+assert.equal(dates('','2028-01-04',3,'2027-12-01','nights').checkin,'2028-01-01');
+assert.equal(dates('','',3,'2027-12-01').checkout,'');
+for(const [a,b] of [['2027-02-29',''],['2026-12-31','2027-01-01'],['2027-03-01','2027-03-01'],
+ ['2027-03-01','2027-02-28'],['2027-03-01','2027-04-01'],['invalid','']])
+ assert.ok(dates(a,b,3,'2027-01-01','nights').error);
+const whole=estimate(station,30001,4,3,2,basket,goods,shops,{},'total');
+assert.equal(whole.lodging,30001);
+assert.equal(whole.total,34801);
+assert.equal(estimate(station,30001,4,3,2,basket,goods,shops,{},'night').total,94803);
+assert.equal(estimate(station,null,4,3,2,basket,goods,shops,{},'total').complete,false);
 scope.window.priceApplies=p=>p.name!=='cup';
 assert.equal(calc().missing[0].region,true);
 assert.equal(calc().complete,false);

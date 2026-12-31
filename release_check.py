@@ -82,7 +82,7 @@ def main():
         subprocess.run(['node','--check',str(p)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     subprocess.run(['node','test_evidence.cjs'],check=True)
     subprocess.run(['node','test_morning.cjs']+([] if failed else ['--fresh']),check=True)
-    for test in ['test_routes.cjs','test_compare.cjs','test_lens.cjs','test_alarm.cjs','test_trip.cjs','test_friend.cjs','test_hours.cjs','test_stay.cjs','test_routine.cjs','test_food_prices.cjs','test_hotel.cjs']:
+    for test in ['test_routes.cjs','test_compare.cjs','test_lens.cjs','test_alarm.cjs','test_trip.cjs','test_friend.cjs','test_hours.cjs','test_stay.cjs','test_routine.cjs','test_food_prices.cjs','test_hotel.cjs','test_rooms.cjs','test_stock.cjs']:
         subprocess.run(['node',test],check=True)
     guard.verify([p for p in web.rglob('*') if p.is_file()])
     print('Verified pages',len(list(web.glob('*.html'))))

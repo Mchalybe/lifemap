@@ -15,6 +15,8 @@ let result=paths(net,origin,plot);
 assert.equal(result.length,3);
 assert.equal(result[0].b,'coffee');
 assert.equal(result[0].startGap,9);
+assert.equal(result[0].roadMeters,56);
+assert.equal(result[0].walkNote,'');
 assert.equal(result[0].m,65);
 assert.equal(result[1].b,'food');
 assert.equal(result[1].endGap,9);
@@ -25,6 +27,17 @@ assert.equal(paths({...net,shops:[]},origin,plot)[0].b,'food');
 const detour={...net,points:[0,0,1000,0,3000,0],edges:[0,1,25100,0,2,33300],
  shops:[net.shops[0],[2,0,0,'coffee','node/8','H',35.003,139]]};
 assert.equal(paths(detour,plot.center,plot)[0].ref,'node/8','keep second branch when the closest has an extreme detour');
+// Same coordinates at an overpass do not prove a connection between ways.
+const crossing={...net,points:[0,1000,2000,1000,1000,0,1000,2000],edges:[0,1,22200,2,3,18238],
+ shops:[[1,0,0,'coffee','node/8','A',35.002,139.001],[3,0,1,'shop','node/9','B',35.001,139.002]]};
+assert.throws(()=>paths(crossing,[35.001,139.001],plot),/겹쳐/);
+const caution=paths(crossing,[35.00101,139.001],plot);
+assert.equal(caution.length,1,'never join disconnected ways');
+assert.match(caution[0].walkNote,/여럿/);
+assert.throws(()=>paths({...crossing,edges:[0,1,50]},[35.001,139.001],plot),/거리 정보/);
+assert.throws(()=>paths({...crossing,points:[0,0,NaN,0]},origin,plot),/좌표/);
+const short={...net,points:[0,0,100,0],edges:[0,1,1110],shops:[[1,20,0,'coffee','node/8','A',35.0001,139.00022]]};
+assert.throws(()=>paths(short,plot.center,{...plot,title:'none'}),/연결/,'most of this trip is an unverified connector');
 assert.throws(()=>paths({...net,points:net.points.slice(0,8),edges:net.edges.slice(0,9)},[35.0005,139.00045],plot),/40m/);
 w.routeReview={test:{indoor:true,ref:'node/7'}};
 assert.throws(()=>paths({...net,shops:[]},origin,plot));
@@ -32,7 +45,7 @@ for(const ll of [null,[35],[NaN,139],[36,140],[35.02,139.02]])assert.throws(()=>
 for(const f of ['geo','meals','stays','route-review'])load(f);
 const graphs=new Map();
 w.loadWalkGraph=(zone,net)=>graphs.set(zone,net);
-let ok=0,meal=0,options=0,both=0;
+let ok=0,meal=0,options=0,both=0,cautions=0;
 const hasBoth=rows=>rows.some(r=>r.g===0)&&rows.some(r=>r.g===4);
 const failed=[],noAlternative=[];
 for(const p of w.GEO.plots){
@@ -58,6 +71,8 @@ for(const p of w.GEO.plots){
  assert.equal(new Set(rows.map(r=>r.b)).size,rows.length);
  for(const row of rows){
   assert.ok(row.m>0&&row.m<=2000&&row.startGap<=40&&row.endGap<=40&&row.pathLL.length>=4);
+  assert.ok(Math.abs(row.m-row.startGap-row.endGap-row.roadMeters)<=1);
+  if(row.walkNote)cautions++;
   assert.equal(String(row.pathLL[0]),String(ll));
   assert.equal(String(row.pathLL.at(-1)),String(row.ll));
  }
@@ -66,7 +81,7 @@ for(const p of w.GEO.plots){
  if(hasBoth(rows))both++;
  ok++;
 }
-console.log({stations:w.GEO.plots.length,hotels:w.STAYS.length,ok,meal,both,options,failed,noAlternative});
+console.log({stations:w.GEO.plots.length,hotels:w.STAYS.length,ok,meal,both,options,cautions,failed,noAlternative});
 assert.ok(ok>w.GEO.plots.length*.65&&meal>ok*.4);
 assert.deepEqual(noAlternative,[],'at least one routable lodging within 2 km of each station');
 assert.ok(both>w.GEO.plots.length*.9,'a cafe and restaurant should be reachable at most stations');

@@ -6,7 +6,7 @@ window.hotelPicker=function(root,stationNames,onChange){
  const get=(i,p)=>p&&selected[i]?.station===p.title?selected[i]:null;
  const dist=(a,b)=>Math.hypot((a[0]-b[0])*111000,(a[1]-b[1])*111320*Math.cos(b[0]*Math.PI/180));
  const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[\s･・,.-]/g,'');
- const hotels=(window.STAYS||[]).map(h=>({ll:h.slice(4,6),title:h[2]||h[1]||h[0],detail:[h[1]?h[0]:'',h[3]].filter(Boolean).join(' · '),q:norm(h.slice(0,4).join(' '))}));
+ const hotels=(window.STAYS||[]).map(h=>({ll:h.slice(4,6),jp:h[0],ref:h[6],title:h[2]||h[1]||h[0],detail:[h[1]?h[0]:'',h[3]].filter(Boolean).join(' · '),q:norm(h.slice(0,4).join(' '))}));
  function sync(){
   for(let i=0;i<2;i++){
    const data=get(i,plot(i));
@@ -68,14 +68,14 @@ window.hotelPicker=function(root,stationNames,onChange){
    '<div id="hpStatus" role="status"></div><div id="hpRows"></div>'+
    '<small>숙소 위치는 이 화면에서만 사용해요. 지도 사용 시 해당 지역의 배경 지도를 불러와요.</small></div>');
   const query=$('hpQuery'),status=$('hpStatus'),rows=$('hpRows');
-  let serial=0,map,failedLL;
+  let serial=0,map,failedLL,failedHotel;
   function commit(value){
    selected[i]=value;modal.close();sync();onChange();
    root.querySelector('[data-hotel-pick="'+i+'"]').focus({preventScroll:true});
    root.querySelector('#sbResult').scrollIntoView({block:'center'});
   }
   if(old)$('hpClear').onclick=()=>commit(null);
-  async function choose({title,ll}){
+  async function choose({title,ll,jp,ref,detail}){
    const seq=++serial;
    const current=()=>status.isConnected&&modal.open&&seq===serial&&p===plot(i);
    if(dist(ll,p.center)>2000){status.textContent='역에서 2km를 넘어요. 가까운 역으로 바꿔 주세요.';return}
@@ -85,13 +85,13 @@ window.hotelPicker=function(root,stationNames,onChange){
     if(!current())return;
     const shops=window.hotelPaths(graph,ll,p);
     if(!shops.length)throw Error('연결된 매장이 없어요. 다른 입구를 지정해 주세요.');
-    commit({station:p.title,title,ll,shops});
+    commit({station:p.title,title,ll,shops,jp,ref,detail});
    }catch(e){
     if(!current())return;
-    failedLL=ll;
+    failedLL=ll;failedHotel=jp?{title,ll,jp,ref,detail}:null;
     status.textContent=e instanceof TypeError?'도보 계산을 준비하지 못했어요. 새로고침해 주세요.':e.message;
     const retry=document.createElement('button');
-    retry.textContent='다시 계산';retry.onclick=()=>choose({title,ll});status.append(retry);
+    retry.textContent='다시 계산';retry.onclick=()=>choose({title,ll,jp,ref,detail});status.append(retry);
     if(!map&&!e.graphFailed){
      const adjust=document.createElement('button');
      adjust.textContent='이 숙소 입구 다시 지정';adjust.onclick=()=>$('hpMapBtn').click();status.append(adjust);
@@ -100,7 +100,7 @@ window.hotelPicker=function(root,stationNames,onChange){
    }
   }
   function preview(){
-   serial++;failedLL=null;status.textContent='';
+   serial++;failedLL=null;failedHotel=null;status.textContent='';
    const t=query.value.trim(),q=norm(t),coord=t.match(/^(\d{2}\.\d+)[,\s]+(1\d{2}\.\d+)$/);
    const list=coord?[{title:'입력한 위치',ll:coord.slice(1).map(Number)}]:nearby.filter(h=>h.q.includes(q));
    let limit=8;
@@ -119,7 +119,12 @@ window.hotelPicker=function(root,stationNames,onChange){
    $('hpMapBtn').hidden=true;$('hpPin').hidden=false;
    map=makeMap($('hpPin').querySelector('.hpMap'),failedLL||old?.ll||p.center,p.zone);
    map.on('movestart',()=>{serial++;status.textContent=''});
-   $('hpUse').onclick=()=>{const c=map.getCenter();choose({title:'지정한 입구',ll:[c.lat,c.lng]})};
+   $('hpUse').onclick=()=>{
+    const c=map.getCenter(),ll=[c.lat,c.lng];
+    const match=failedHotel;
+    const same=match?.jp&&dist(match.ll,ll)<=60;
+    choose({...(same?match:{title:'지정한 입구'}),ll});
+   };
    $('hpUse').scrollIntoView({block:'nearest'});
   };
  }
@@ -135,7 +140,8 @@ window.hotelPicker=function(root,stationNames,onChange){
   const loc=window.storeLocators?.[brand];
   show('숙소에서 약 '+Math.ceil(s.m/75)+'분 · '+s.m+'m',
    '<div id="hp"><p>'+esc(hotel.title)+' → '+esc(s.name||brand)+'</p>'+mapBox+
-   '<small>점선은 입구까지의 추정 연결이에요. 숙소 쪽 '+Math.round(s.startGap)+'m · 매장 쪽 '+Math.round(s.endGap)+'m</small>'+
+   (s.walkNote?'<p class="routeNotice">'+esc(s.walkNote)+'</p>':'')+
+   '<small>보행로 '+Math.round(s.roadMeters)+'m · 점선은 입구까지의 추정 연결이에요. 숙소 쪽 '+Math.round(s.startGap)+'m · 매장 쪽 '+Math.round(s.endGap)+'m</small>'+
    '<div class="visitLinks">'+link(walk({center:hotel.ll},s),'Google 도보 길찾기')+
    (loc?link(loc,'공식 매장 찾기'):'')+'</div><small>길찾기를 열면 출발지와 목적지 좌표가 Google에 전달돼요.</small>'+
    '<div class="visitFields"><label>방문일<input type="date" id="hpDay" value="'+now.slice(0,10)+'"></label>'+

@@ -1,0 +1,19 @@
+#modal #roomQuote{display:block;position:static;float:none;width:100%;height:auto;text-align:left;color:#143e34;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#roomQuote small{font-size:13px;color:#47635a;display:block;margin:6px 0}
+#roomQuote label{display:block;font-weight:700;margin-top:20px}
+#roomQuote .roomSources{display:grid;gap:7px;margin:12px 0}
+#roomQuote :is(a,button),#stayBudget button.quoteBtn{display:block;width:100%;min-height:44px;text-align:center;background:#e0eee5;color:#164c3c;border-radius:12px;padding:11px 6px;font-weight:700;font-size:14px}
+#roomQuote button{background:#164c3c;color:white;margin-top:12px}
+#modal #roomQuote #quoteYen{min-height:46px;width:100%;max-width:100%;padding:10px;margin-top:7px;border:1px solid #66897c;border-radius:10px;font-size:18px;background:white;color:#173c30}
+#quoteStatus,.routeNotice{color:#933516;font-size:14px;font-weight:bold}
+.stockCheck{width:100%;font-size:14px;overflow-wrap:anywhere;line-height:1.55;text-align:left;max-width:100%;margin:8px 0}
+.stockCheck summary{cursor:pointer;color:#185746;font-weight:700;padding:10px 0}
+.stockCheck button{min-height:44px;margin:4px 0}
+.stockCheck [lang=ja]{overflow-wrap:anywhere;word-break:normal}
+#travelPlan :is(#myRoutine,#stayBudget) details>summary{display:list-item;list-style:revert;background:#e7f1eb;color:#123f34;min-height:44px;border-radius:10px;padding:11px 10px;cursor:pointer;line-height:1.45}
+#travelPlan :is(#myRoutine,#stayBudget) details[open]>summary{background:#164b3f;color:#fff}
+#travelPlan .stockActions{display:flex;gap:5px;flex-wrap:wrap}
+#travelPlan .stockCheck{margin:10px 0}
+#travelPlan .stockCheck [data-stock-jan]{font-variant-numeric:tabular-nums;user-select:all}
+#travelPlan .stockCheck [lang=ja]{padding:10px;background:#fbf4db;color:#173831;border-radius:9px}
+#travelPlan .stockCheck [role=status]:empty{display:none}

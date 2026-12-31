@@ -76,6 +76,7 @@ function planProfiles(openBudget){
    const p=products[i],on=items.includes(p);
    const link=/^https:\/\//.test(p.url)?'<a target="_blank" rel="noopener noreferrer" href="'+E(p.url)+'">공식 가격 ↗</a>':'';
    return '<article><strong>'+E(ko(p.brand))+' · '+E(p.name)+' · '+p.yen.toLocaleString('ko-KR')+'엔</strong><p>'+E(p.brand)+' · '+E(p.ja||'')+'</p><small>'+E(p.note||'')+' '+E(p.checked||'')+' '+link+'</small>'+
+    (window.stockCheck?.(p)||'')+
     (mapped.has(p.brand)?'':'<p class="rpMiss">지도에 매장 정보 없음 · 가격 참고용</p>')+
     btn('toggle',on?'선택 해제':'+ 담기',i,'aria-label="'+E(p.name+(on?' 선택 해제':' 담기'))+'" aria-pressed="'+on+'"')+'</article>';
   }).join('')+(ids.length>limit?btn('more','상품 더 보기 · '+(ids.length-limit)+'개 남음'):!ids.length?'<p>검색된 상품이 없어요.</p>'+btn('reset','검색 초기화'):'');

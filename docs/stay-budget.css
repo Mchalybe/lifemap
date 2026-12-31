@@ -35,6 +35,18 @@
 #stayBudget #sbResult{border-radius:18px;background:#143f38;color:#fff;padding:18px;margin-top:14px}
 #stayBudget [hidden]{display:none!important}
 #stayBudget .sbName{margin-top:5px}
+#stayBudget .sbDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+#stayBudget .sbDates input{padding-inline:5px;min-width:0;width:100%;font-size:14px}
+#stayBudget .sbDays{margin-top:10px}
+#stayBudget [data-rate-note]{margin:5px 0 0}
+#stayBudget .sbConfirm{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:2px;cursor:pointer;color:#7e351c}
+#stayBudget .sbConfirm input{width:19px;height:19px;min-height:19px;flex-shrink:0;accent-color:#165544;margin:0}
+#stayBudget .sbStale,#stayBudget #sbDateError{color:#943317;font-weight:700;font-size:13px}
+#stayBudget [data-room-links]:not(:empty){margin-top:8px}
+@media(max-width:360px){
+ #stayBudget .sbDates input{font-size:13px;padding-inline:2px}
+ #stayBudget .sbDates input::-webkit-calendar-picker-indicator{margin:0;padding:2px}
+}
 #stayBudget [data-hotel-pick]{margin-top:10px}
 #stayBudget [data-hotel-note]:not(:empty){margin-top:6px}
 #stayBudget #sbOffers{background:#fff6e8;border:1px solid #e6d6bf;border-radius:16px;padding:14px;margin-top:12px}
