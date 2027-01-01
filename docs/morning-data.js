@@ -35,13 +35,17 @@ function morningStudy(stations,coffee,reviews,record,area,cap,mins){
   const top=topOptions[0]||null;
   const aiUnknown=topOptions.some(c=>c.price===null);
   const overpay=cheap&&top?.price>cheap.price?top.price-cheap.price:null;
-  rows.push({index,title:p.title,city:p.city,cheap,arabica,both,split,extra,top,aiUnknown,overpay});
+  // Only count strict wins against every local co-leader. Unknown prices
+  // and ties in either dimension cannot establish this comparison.
+  const nearestTop=topOptions.reduce((a,b)=>b.m<a.m?b:a,top);
+  const savedWalk=overpay&&!aiUnknown?Math.max(0,nearestTop.m-cheap.m):0;
+  rows.push({index,title:p.title,city:p.city,cheap,arabica,both,split,extra,top,nearestTop,aiUnknown,overpay,savedWalk});
  });
  const count=key=>rows.filter(r=>r[key]).length;
  const extras=rows.flatMap(r=>r.extra===null?[]:[r.extra]);
  const deltas=rows.flatMap(r=>r.overpay===null?[]:[r.overpay]);
  return {area,cap,mins,chains:brands.size,total:rows.length,cheap:count('cheap'),arabica:count('arabica'),both:count('both'),
-  split:count('split'),extra:extras.length?Math.min(...extras):null,aiTop:count('top'),aiUnknown:count('aiUnknown'),
+  split:count('split'),wins:count('savedWalk'),extra:extras.length?Math.min(...extras):null,aiTop:count('top'),aiUnknown:count('aiUnknown'),
   aiCheap:rows.filter(r=>r.top?.price!=null&&r.top.price<=cap).length,overpay:deltas.length,
   overpayUnknown:rows.filter(r=>r.overpay&&r.aiUnknown).length,
   overpayMin:deltas.length?Math.min(...deltas):null,overpayMax:deltas.length?Math.max(...deltas):null,

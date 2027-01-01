@@ -40,7 +40,7 @@ function weekly(i){
   show('한 주 예산으로 나눠 마시면','<div class="brew"><p>'+esc(current.p.title)+'역 · '+drinks[drink]+' · 주 '+plan.qty+'잔</p><div class="cupLine">'+cups+'</div><h3>'+yen(plan.cost)+' <small>/ '+yen(plan.cap)+'</small></h3><p>한 잔 한도를 풀면 '+why[0].filter(k=>k).map(k=>reasons[0][k]).join(' · ')+'까지 확인된 커피를 '+plan.hit+'잔 마실 수 있어요. 표시가로 계산하면 '+yen(plan.cap-plan.cost)+'이 남아요.</p>'+
   plan.parts.map((r,k)=>'<section><b>'+labels[r.s.b]+' · '+r.s.m+'m</b><strong>'+yen(r.cost)+' × '+r.n+'잔</strong><p>'+explain(0,r.s.b)+'</p><p>'+link(fact(r.s.b)[2],'공식 메뉴')+'　'+link(walk(current.p,r.s),'길찾기')+'　<button data-orderpart="'+k+'">주문표 ›</button></p>'+measurement(0,r.s.b)+'</section>').join('')+
   '<p>주간 편도 합계 '+plan.metres.toLocaleString('ko-KR')+'m · 기본 설정과 역 순위는 바뀌지 않아요.</p><small>도보 한도 안에서 취향이 모두 맞는 잔 수를 최대화합니다. 동점이면 잔별 AI 언급 수의 합, 짧은 거리, 낮은 금액 순으로 골라요. 지점별 가격과 용량이 달라 실제 합계는 달라질 수 있어요.</small><button class="solid" id="saveWeek">주간 조합 저장 ↓</button></div>');
-  $('saveWeek').onclick=()=>download(current.p.title+'-coffee.txt',current.p.title+'역 · '+weekNote()+'\n출처: GenRank.com '+(live?.ja.run||'표본')+' '+questionURL('ja',0)+'\n© OpenStreetMap contributors');
+  $('saveWeek').onclick=()=>download(current.p.title+'-coffee.txt',current.p.title+'역 · '+weekNote()+'\n출처: GenRank.com '+(live?.ja.run||'표본')+' '+genQuestion('ja',0)+' '+questionURL('ja',0)+'\n© OpenStreetMap contributors');
   for(const button of $('modalBody').querySelectorAll('[data-orderpart]'))button.onclick=()=>showOrder(0,plan.parts[+button.dataset.orderpart].s);
  };
 }

@@ -9,9 +9,15 @@ for(let mask=0;mask<16;mask++){
  const html=weeklyLinks();
  for(const lang of ['ko','ja'])for(const i of [0,1,2,3]){
   assert.equal(html.includes(questionURL(lang,i)),!!f[i]);
-  if(f[i])assert(html.includes(live[lang].list[i].week));
+  if(f[i]){
+   assert(html.includes(live[lang].list[i].week));
+   assert(html.includes('>'+genTopics[lang][i]+'</a>'));
+   assert(originLinks(i).includes(genQuestion(lang,i)));
+  }
  }
 }
+assert.equal(genQuestion('ko',1),'한국 편의점 도시락 원문');
+assert.equal(genQuestion('ja',1),'일본 편의점 원문');
 for(const config of Object.values(foodSignals)){
  const row=live.ja[config.id];
  for(const b of config.brands){

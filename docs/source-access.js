@@ -20,8 +20,12 @@
   a.target='_blank';a.rel='noopener noreferrer';
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   const [,country,slug]=m,ko=country==='ko-kr',data=window.FEED?.[ko?'ko':'ja'];
-  const record=data&&[...data.list,data.burger,data.gyudon].find(r=>r?.slug===slug);
-  info.querySelector('h2').textContent='GenRank · '+(ko?'한국':'일본');
+  const record=data&&[...(data.list||[]),data.burger,data.gyudon].find(r=>r?.slug===slug);
+  const lang=ko?'ko':'ja',index=data?.list?.findIndex(r=>r?.slug===slug)??-1;
+  const scope=index>=0&&typeof genQuestion==='function'?genQuestion(lang,index):
+   (ko?'한국 ':'일본 ')+(slug==='restaurant-brands-best-gyudon'?'규동 ':slug.startsWith('restaurant-brands-best-general-3')?'버거 ':'')+'원문';
+  info.querySelector('h2').textContent='GenRank · '+scope;
+  info.querySelector('.openSource').textContent='출처: GenRank.com · '+scope+' ↗';
   const table=info.querySelector('div');
   table.replaceChildren();
   if(record){

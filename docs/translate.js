@@ -70,9 +70,9 @@ function measurement(i,b){
  if(!live)return '<small>측정 자료 없음 · 보행 거리와 확인된 메뉴로만 비교</small>';
  const r=numbers(i,b),home=origin[i],k=live.ko.list[i],j=live.ja.list[i];
  return '<small class="counts">출처: GenRank.com　'+
- (r.base?link(questionURL('ko',i),home+' '+r.base+'/'+k.models)+' <time>'+esc(k.week)+'</time> → ':'')+
- link(questionURL('ja',i),labels[b]+' '+r.n+'/'+j.models)+' <time>'+esc(j.week)+'</time></small>'+
- (home&&!r.base?'<small>'+link(questionURL('ko',i),home+' · 한국 질문에서 언급 미확인')+' <time>'+esc(k.week)+'</time></small>':'');
+ (r.base?esc(home)+' '+r.base+'/'+k.models+' · '+link(questionURL('ko',i),genQuestion('ko',i))+' <time>'+esc(k.week)+'</time> → ':'')+
+ esc(labels[b])+' '+r.n+'/'+j.models+' · '+link(questionURL('ja',i),genQuestion('ja',i))+' <time>'+esc(j.week)+'</time></small>'+
+ (home&&!r.base?'<small>'+esc(home)+' 언급 미확인 · '+link(questionURL('ko',i),genQuestion('ko',i))+' <time>'+esc(k.week)+'</time></small>':'');
 }
 function compareAI(r){
  if(!live||!sum())return '';

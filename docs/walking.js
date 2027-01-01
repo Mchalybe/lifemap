@@ -119,7 +119,7 @@ async function compareDeparture(p,i,d,order=walkOrderByDoor.get(d)||'near'){
   show(prompt,'<div id="walkChoices"><p class="walkLocation">'+esc(p.title)+'역 · '+esc(gateLabel(d))+' 기준 · 예상 거리</p>'+
    (modes.length>1?'<div class="walkSort" role="group" aria-label="매장 정렬">'+modes.map(([key,label])=>btn('walksort',key,label,key===order)).join('')+'</div>':'')+
    '<strong id="walkInsight" role="status"></strong>'+
-   (record?'<small class="walkSource">'+link(questionURL('ja',i),'출처: GenRank.com 일본')+' <span>측정 주 '+esc(record.week)+'</span></small>':'<small>AI 집계가 없어 거리와 확인된 취향으로만 비교해요.</small>')+
+   (record?'<small class="walkSource">'+link(questionURL('ja',i),'출처: GenRank.com · '+genQuestion('ja',i))+' <span>측정 주 '+esc(record.week)+'</span></small>':'<small>AI 집계가 없어 거리와 확인된 취향으로만 비교해요.</small>')+
    '<div id="walkRanks"></div><details><summary>거리와 언급 수는 어떻게 계산하나요?</summary>'+
    '<p>역 주변 조사 지점 중 체인별 한 곳을 비교해요. 분당 75m로 예상하며 역 내부 이동은 제외해요. 점선은 도로와 출입구 사이의 추정 구간이에요. 1.4km를 넘거나 연결이 어렵거나 우회가 큰 길은 제외해요.</p>'+
    (record?'<p>일본 질문에 정상 응답한 AI '+record.models+'곳 중 체인을 언급한 수예요. 다른 표기는 가장 많이 나온 하나만 세요. 동률이면 가까운 곳이 먼저예요.</p>':'')+

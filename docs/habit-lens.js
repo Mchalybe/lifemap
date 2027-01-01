@@ -48,7 +48,7 @@ function renderLens(i){
   const rail='<div class="lensRail" aria-hidden="true" style="--slots:'+area.length+'">'+
     [all.length,extra.length,area.length-count].map(n=>'<i style="flex:'+n+'"></i>').join('')+'</div>';
   $('lensOutcome').innerHTML='<div class="lensCount"><strong>'+all.length+' → '+count+'개 역</strong><small>전체 조건 → '+esc(label(k))+'만</small></div>'+
-    rail+'<p>'+caption+'</p><small>'+summary+'</small><small>'+link(questionURL('ja',i),'출처: GenRank.com 일본')+' · '+esc(live.ja.list[i].week)+' 측정 주</small>';
+    rail+'<p>'+caption+'</p><small>'+summary+'</small><small>'+link(questionURL('ja',i),'출처: GenRank.com · '+genQuestion('ja',i))+' · '+esc(live.ja.list[i].week)+' 측정 주</small>';
   const open=$('lensList');
   open.textContent=count?(extra.length?'새로 갈 수 있는 역 보기':'조건에 맞는 역 보기')+' →':'취향 바꾸기 →';
   open.onclick=()=>{

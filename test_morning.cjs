@@ -89,6 +89,14 @@ else{
  assert.equal(data.extra,50);assert.equal(data.overpay,1);assert.equal(data.overpayMin,20);
  assert.equal(data.rows[0].top.b,'D');assert.equal(data.rows[1].extra,null);
  assert.equal(data.rows[1].top.b,'C');assert.equal(data.rows[1].overpay,null);
+ assert.equal(data.wins,0);
+ const route=(dist,unknown=false)=>scope.study([{title:'z',city:'a',opts:[option('A',150),option('B',50),option('D',dist),...(unknown?[option('C',70)]:[])]}],menu,{}, {models:5},'',350,5);
+ assert.equal(route(180).rows[0].savedWalk,100);
+ assert.equal(route(180).rows[0].nearestTop.b,'A');
+ assert.equal(route(180).rows[0].top.b,'D');
+ assert.equal(route(51).wins,1);
+ assert.equal(route(50).wins,0);
+ assert.equal(route(90,true).wins,0);
  assert.equal(scope.study(fixture,menu,{},null,'',350,5).aiTop,0);
  assert.equal(scope.byArea('missing').extra,null);
  vm.runInNewContext('drink=2;budget=600;why[0]=[7];locks[0]="X";topOnly=true;',scope);

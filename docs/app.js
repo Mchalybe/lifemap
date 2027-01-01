@@ -4,6 +4,9 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const link=(u,t)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t)+' ↗</a>';
 const names=['커피 한 잔','편의점','생활잡화','드러그스토어'],ko=['카페 체인','간식과 간편식','균일가 용품','생활용품과 뷰티'],colors=['#d6441d','#007360','#8354a0','#2366bb'];
 const ids=['coffee-shop-chains-ja','retail-convenience-best-general','retail-variety-best-hundred-yen','retail-drugstores-best-general'],kq=['cafes-best-general','convenience-store-lunch-boxes','fixed-price-household-goods-stores','drugstore-chain-stores'];
+// The Korean lunch-box and Japanese convenience-store questions differ in scope.
+const genTopics={ko:['카페','편의점 도시락','균일가 생활용품','드러그스토어'],ja:['커피 체인','편의점','100엔숍','드러그스토어']};
+const genQuestion=(lang,i)=>(lang==='ko'?'한국 ':'일본 ')+genTopics[lang][i]+' 원문';
 const lists=[['スターバックス','コメダ珈琲店','タリーズ','ドトール'],['7-ELEVEN','LAWSON','FamilyMart','MINISTOP'],['ダイソー','セリア','キャンドゥ','ワッツ'],['ウエルシア','コスモス薬品','マツモトキヨシ',null,'ココカラファイン']];
 const kr=['스타벅스','코메다커피','털리스','도토루','세븐일레븐','로손','패밀리마트','미니스톱','다이소','세리아','캔두','왓츠','웰시아','코스모스약품','마쓰모토키요시','코코카라파인'];
 const labels=Object.fromEntries(lists.flat().filter(Boolean).map((n,i)=>[n,kr[i]]));
@@ -60,7 +63,7 @@ function render(){
   if(s)item.insertAdjacentHTML('beforeend','<div class="actions">'+link(pano(s.ll),'거리뷰')+link(walk(p,s),'길찾기')+'</div>');
   if(s&&window.BRANCHES[s.ref])item.insertAdjacentHTML('beforeend','<small>'+link(window.BRANCHES[s.ref][1],s.ref==='node/2391066033'?'지하 1층 · 공식 시간':'1층 · 공식 시간')+'</small>');
   if(s?.door)item.insertAdjacentHTML('beforeend','<button class="via" data-via="'+i+'">'+esc(gateLabel(s.door))+'부터 약 '+s.door.m+'m ›</button>');
-  item.insertAdjacentHTML('beforeend',live?'<small>'+link(questionURL('ja',i),'GenRank.com · '+names[i])+' · <time>'+esc(live.ja.list[i].week)+'</time></small>':'<small>AI 측정 자료 없음 · 거리와 메뉴만 비교해요.</small>');
+  item.insertAdjacentHTML('beforeend',live?'<small>'+link(questionURL('ja',i),'GenRank.com · '+genQuestion('ja',i))+' · <time>'+esc(live.ja.list[i].week)+'</time></small>':'<small>AI 측정 자료 없음 · 거리와 메뉴만 비교해요.</small>');
  });
  personal();alternatives();remember();$('stayRoute').hidden=true;drawStays();atlas.paint(current,f,limit);
 }
@@ -83,7 +86,7 @@ function info(i,store=false){
  if(s?.door)body+='<p>'+link('https://www.openstreetmap.org/'+s.door.ref,esc(s.door.code)+' 출구 후보')+' · 지상부터 약 '+s.door.m+'m <button data-via="'+i+'">경로 보기</button><br><small>역 내부 이동은 제외했어요. 출구의 운영 시간과 이용 노선은 현장에서 확인하세요.</small></p>';
  if(s)body+='<p>'+sources(s.b)+'</p>'+(!i&&orderText(s.b)?'<p class="jp" lang="ja">'+orderText(s.b)+'</p>':'');
  body+='<button data-taste="'+i+'">내 단골과 비슷한 점 고르기 →</button>';
- body+='<p>'+link('https://www.genrank.com/ko-kr/q/'+kq[i],'한국 '+ko[i])+' → '+link('https://www.genrank.com/ja-jp/q/'+ids[i],'일본 '+names[i])+'</p><p>'+ (e?'한국 '+esc(e.week)+' · '+mo+'<br>일본 '+esc(j.week)+' · 응답 AI별 언급 수를 자체 집계했어요.':'측정 자료가 없어 매장과 거리만 확인할 수 있어요.')+'</p><p>한일 질문 범위가 다를 수 있어요. 방문할 체인을 하나만 고르면 해당 분야에 우선 적용돼요.</p>';
+ body+='<p>'+link(questionURL('ko',i),genQuestion('ko',i))+' → '+link(questionURL('ja',i),genQuestion('ja',i))+'</p><p>'+ (e?'한국 '+esc(e.week)+' · '+mo+'<br>일본 '+esc(j.week)+' · 응답 AI별 언급 수를 자체 집계했어요.':'측정 자료가 없어 매장과 거리만 확인할 수 있어요.')+'</p><p>한일 질문 범위가 다를 수 있어요. 방문할 체인을 하나만 고르면 해당 분야에 우선 적용돼요.</p>';
  body+=btn('lock','','자동 추천',!locks[i])+choices[i].map(c=>btn('lock',c.b,labels[c.b]+' · '+(live?c.v+'/'+j.models:'거리 비교'),locks[i]===c.b)).join('');
  body+='<p><a href="category-'+i+'.html">체인별로 가까운 역 더 보기 →</a></p>';
  show(names[i]+' 매장 선택',body+'<p class="quiet">출처: GenRank.com · 미확인 매장은 추천에서 제외합니다.</p>');modal.dataset.g=i;
@@ -93,7 +96,7 @@ const goods=[['주방 스펀지','キッチンスポンジ（ソフト、8個）
 $('items').innerHTML=goods.map(([k,j,n],i)=>'<div class="cartitem"><input id="item'+i+'" type="checkbox" checked><label for="item'+i+'">'+k+'<small>'+j+'</small></label>'+link('https://jp.daisonet.com/products/'+n,'일본 상품 확인')+'</div>').join('');
 function cart(){return goods.filter((_,i)=>$('item'+i).checked).map(([k,j,n])=>j+' · JAN '+n)}
 $('card').onclick=()=>show('쇼핑 메모',cart().length?'<p class="jp">この商品はありますか？</p>'+cart().map(s=>'<p>'+s+'</p>').join('')+'<button class="solid" id="saveJa">일본어 목록 저장 ↓</button>':'상품을 먼저 골라 주세요.');
-$('save').onclick=()=>download('생활번역기-'+current.p.title+'.txt',[city+' '+current.p.title+'역 · 편도 '+limit+'분 안에 주 '+current.count+'/'+sum()+'회',...current.stops.map((s,i)=>!f[i]?'':(origin[i]||names[i])+' 주 '+f[i]+(why[i].length?' · '+why[i].map(k=>reasons[i][k]).join(', ')+' ':'')+'회 '+(!i&&s?drinks[drink]+' '+orderText(s.b)+' ':'')+(s?labels[s.b]+' '+s.b+' '+s.m+'m '+(s.door?' 출구 후보 '+s.door.code+' '+s.door.m+'m '+walk({center:s.door.ll},s)+' ':'')+s.name+' '+explain(i,s.b)+' '+fact(s.b)[1]+' '+fact(s.b)[2]+' 거리뷰 '+pano(s.ll)+' 길찾기 '+walk(current.p,s)+' https://www.openstreetmap.org/'+s.ref:'매장 미확인')+' https://www.genrank.com/ja-jp/q/'+ids[i]),'지점 영업과 재고는 미확인, 역 대표점 기준 추정치','출처: GenRank.com 일본 '+(live?live.ja.run:'측정 자료 없음')+' / © OpenStreetMap contributors https://www.openstreetmap.org/copyright','この商品はありますか？',...cart()].join('\n'));
+$('save').onclick=()=>download('생활번역기-'+current.p.title+'.txt',[city+' '+current.p.title+'역 · 편도 '+limit+'분 안에 주 '+current.count+'/'+sum()+'회',...current.stops.map((s,i)=>!f[i]?'':(origin[i]||names[i])+' 주 '+f[i]+(why[i].length?' · '+why[i].map(k=>reasons[i][k]).join(', ')+' ':'')+'회 '+(!i&&s?drinks[drink]+' '+orderText(s.b)+' ':'')+(s?labels[s.b]+' '+s.b+' '+s.m+'m '+(s.door?' 출구 후보 '+s.door.code+' '+s.door.m+'m '+walk({center:s.door.ll},s)+' ':'')+s.name+' '+explain(i,s.b)+' '+fact(s.b)[1]+' '+fact(s.b)[2]+' 거리뷰 '+pano(s.ll)+' 길찾기 '+walk(current.p,s)+' https://www.openstreetmap.org/'+s.ref:'매장 미확인')+' '+genQuestion('ja',i)+' '+questionURL('ja',i)),'지점 영업과 재고는 미확인, 역 대표점 기준 추정치','출처: GenRank.com 일본 '+(live?live.ja.run:'측정 자료 없음')+' / © OpenStreetMap contributors https://www.openstreetmap.org/copyright','この商品はありますか？',...cart()].join('\n'));
 $('about').onclick=()=>show('이 숫자를 읽는 법','<p>'+originLinks(activeHabit)+'</p>'+sourceNote()+'<p>생활 항목을 눌러 한일 질문과 일본 후보를 확인하세요. '+(live?'API에서 확인한 일본 후보 중 지도 별칭을 연결한 체인만 사용합니다. 공동 최다 언급은 모두 포함해요.  취향 조건은 우선순위이며 필수 조건은 아니에요. 별칭이 여러 개면 가장 큰 단일 표기 언급 수를 사용해요.':'이 버전은 사람이 확인한 공개 질문 표본입니다. 실제 API 연결은 Connect-GenRank.cmd에서 진행합니다.')+'</p><h3>거리 기준</h3><p>역 대표 위치에서 매장까지 보행로 표본을 따라 분당 75m로 계산합니다. 거리 기준을 충족하는 방문 횟수를 합산합니다. 각 방문은 독립적이며 신호 대기, 건물 출입구와 층간 이동을 반영하지 못합니다. 1,400m 밖이나 지도 누락은 미확인 처리합니다.</p><p>지도 기준 2026.12.29 · 대표 역 주변 51개 구역을 조사했습니다. 출구 경로는 역과 연결된 번호 표기 출입구 중 짧은 경로를 별도로 계산한 값으로, 역 내부 이동은 제외합니다. 수집 범위와 도로의 연결 상태에 따라 비교 결과가 달라집니다. 실제 길 찾기용이 아닙니다.</p><p>© OpenStreetMap contributors · <a href="geo.js" download>가공 데이터 받기</a> · '+link('https://www.openstreetmap.org/copyright','ODbL')+'</p>');
 $('top').onchange=()=>{beforeTry=null;topOnly=$('top').checked;render()};
 $('reset').onclick=()=>{beforeTry=null;activeHabit=0;city=cities[0];limit=5;topOnly=false;f=[5,3,1,1];locks.fill('');readTaste(new URLSearchParams('o=메가커피|||&w=02...'));$('clearStays').click();selected='';goods.forEach((_,i)=>$('item'+i).checked=true);render()};

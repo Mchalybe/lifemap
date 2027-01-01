@@ -56,13 +56,21 @@ def build():
     ko=get('kr')
     aliases=get('aka')
     cats=['카페','편의점','생활잡화','드러그스토어']
+    topics={'ko-kr':['카페','편의점 도시락','균일가 생활용품','드러그스토어','버거','규동'],
+            'ja-jp':['커피 체인','편의점','100엔숍','드러그스토어','버거','규동']}
+    originals={}
+    for lang,reg,country in [('ko','ko-kr','한국'),('ja','ja-jp','일본')]:
+        entries=feed[lang]
+        records=[*entries['list'],entries.get('burger'),entries.get('gyudon')]
+        for title,row in zip(topics[reg],records):
+            if row:originals[reg,row['slug']]=country+' '+title+' 원문'
     guide=''
     def source(lang,q):
-        return a('https://www.genrank.com/'+lang+'/q/'+q['slug'],'출처: GenRank.com')+' · 측정 주 '+h(q['week'])
+        return '출처: GenRank.com · '+a('https://www.genrank.com/'+lang+'/q/'+q['slug'],originals[lang,q['slug']])+' · 측정 주 '+h(q['week'])
     references={}
     for i,cat in enumerate(cats):
         kr,ja=[feed[lang]['list'][i] for lang in ['ko','ja']]
-        src='<p>일본 '+source('ja-jp',ja)+'</p>'
+        src='<p>'+source('ja-jp',ja)+'</p>'
         body=''
         for b in groups[i]:
             if not b:continue
@@ -86,7 +94,7 @@ def build():
         qlinks=''
         for lang,reg,q in [('한국','ko-kr',kr),('일본','ja-jp',ja)]:
             references['q-'+q['slug']]=source(reg,q)
-            title=lang+' '+(['카페','편의점 도시락','균일가 생활용품','드러그스토어'][i] if lang=='한국' else cat)+' 추천 질문'
+            title=lang+' '+topics[reg][i]+' 추천 질문'
             qlinks+=a('q-'+q['slug']+'.html',title)+'　'
             evidence='<p>'+source(reg,q)+'</p><p>정상 응답을 보낸 AI별로 답변에 해당하는 동일 표기를 한 번만 셉니다. 매출이나 품질을 뜻하지 않습니다. 한국과 일본 질문의 범위는 다를 수 있어요.</p>'
             data=''.join('<li>'+h(x)+'　'+str(n)+' / '+str(q['models'])+'</li>' for x,n in sorted(q['mentions'].items(),key=lambda kv:-kv[1])[:6])
@@ -97,7 +105,7 @@ def build():
     for lang,reg,label in [('ko','ko-kr','한국'),('ja','ja-jp','일본')]:
         items=feed[lang]
         records=[*items['list'],items.get('burger'),items.get('gyudon')]
-        for title,row in zip(['카페','편의점','생활잡화','뷰티','햄버거','규동'],records):
+        for title,row in zip(topics[reg],records):
             if not row:continue
             archive+='<section id="'+h(row['slug'])+'"><h2>'+label+' · '+title+'</h2><p>'+source(reg,row)+' · 응답 AI '+str(row['models'])+'곳</p>'
             archive+='<ol>'+''.join('<li>'+h(n)+'　'+str(v)+' / '+str(row['models'])+'</li>' for n,v in sorted(row['mentions'].items(),key=lambda it:-it[1]))+'</ol></section>'
@@ -122,7 +130,7 @@ def build():
         starter+='<p>도쿄 카페 · 도보 5분 표본 비교 · '+h(data['reach'])+' · '+source('ja-jp',feed['ja']['list'][0])+'</p>'
         for item in data['results']:
             if not item:continue
-            starter+='<p>'+h(item['name'])+' '+str(item['m'])+'m · AI '+str(item['mentions'])+'/'+str(item['models'])+' · '+a('https://www.genrank.com/ja-jp/q/'+item['question'],'출처: GenRank.com')+' '+h(item['week'])+'</p>'
+            starter+='<p>'+h(item['name'])+' '+str(item['m'])+'m · AI '+str(item['mentions'])+'/'+str(item['models'])+' · '+source('ja-jp',{'slug':item['question'],'week':item['week']})+'</p>'
         starter+='</section>'
         s=re.sub('<section id="staticResult">.*?</section>','',s)
         s=s.replace('<div class="workspace">',starter+'<div class="workspace">')
@@ -133,6 +141,8 @@ def build():
     index.write_text(s,encoding='utf8')
     from directory_pages import build_directory
     build_directory(WEB,plots,references,cover,url,BASE)
+    from share_meta import build_cards
+    build_cards(WEB,BASE)
     if BASE:
         robots+='Sitemap: '+BASE+'/sitemap.xml\n'
         from xml.sax.saxutils import escape

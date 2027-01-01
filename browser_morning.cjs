@@ -47,11 +47,27 @@ async function check(browser, width, height, keyboard) {
   await layout();
   await page.evaluate(()=>document.querySelector('#morning img').decode());
   if(process.env.LIFEMAP_CAPTURE==='yes')await page.screenshot({path:path.resolve(__dirname,'proof','morning'+width+'.png')});
-  for(const sel of ['#amRoute','#amKeep']) {
+  for(const sel of ['#amFlip','#amReveal','#amRoute','#amKeep']) {
    const box=await el(sel).boundingBox();
    assert(box&&box.y>=0&&box.y+box.height<=height,sel+' not in first viewport at '+width);
   }
   const initial=await el('#amAnswer').innerText();
+  assert.match(await el('#amCount').innerText(),/350엔 · 0개 역/);
+  await press('#amFlip');
+  assert.match(await el('#amCount').innerText(),/415엔 · 27개 역/);
+  await press('#amReveal');
+  await el('dialog[open] [data-audit-mode="both"][aria-pressed=true]').waitFor();
+  assert.equal(await page.locator('.auditStop').count(),27);
+  await page.keyboard.press('Escape');
+  await press('#amFlip');
+  if(await el('#amWins').isVisible()){
+   await press('#amWins');
+   await el('dialog[open] [data-audit-mode="wins"][aria-pressed=true]').waitFor();
+   assert.equal(await page.locator('.auditStop').count(),Number(await el('[data-audit-mode="wins"] b').innerText()));
+   assert.match(await el('.auditStop summary').innerText(),/m 절약/);
+   assert(await page.evaluate(()=>document.querySelector('.auditTabs').scrollWidth<=document.querySelector('.auditTabs').clientWidth+1));
+   await page.keyboard.press('Escape');
+  }
   const label=await el('#amKeep').innerText();
   for(const key of ['bean','price']) {
    const sel='[data-am="'+key+'"]';

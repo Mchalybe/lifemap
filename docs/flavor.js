@@ -68,6 +68,6 @@ function mealInsight(p,pref){
  return '<details class="mealProof"><summary>'+ai.label+' · AI 언급과 예상 거리 비교</summary><p>'+insight+'</p>'+
  rows.map(({b,s,ai})=>'<div><span>'+diningMenus[b][0]+' · '+ai.n+'/'+ai.total+'</span><b>'+(s?reviewed(p,s)?.indoor?'시간 미확인':s.m+'m':'미확인')+'</b></div>').join('')+
  '<p>'+p.city+' '+area.length+'개 역 중 '+uncovered.length+'곳은 최다 언급 체인만 고르면 '+pref.walk+'분 안의 다른 후보를 놓쳐요.</p>'+
- (base&&pref.kind==='버거'?'<p>한국 '+esc(ko)+' · '+base+'/'+kr.models+' '+link('https://www.genrank.com/ko-kr/q/'+kr.slug,'한국 질문')+' '+esc(kr.week)+'</p>':'')+
- '<small>'+link(ai.url,'출처: GenRank.com 일본')+' · 측정 주 '+esc(ai.week)+' · <a href="measurements.html#'+config.slug+'">집계 보기</a><br>지도에 연결한 체인 기준. 일본 질문의 AI 언급은 체인 단위이며 이 메뉴의 평가가 아니에요. 국가별 질문과 집계 단위가 달라요.</small></details>';
+ (base&&pref.kind==='버거'?'<p>한국 '+esc(ko)+' · '+base+'/'+kr.models+' '+link('https://www.genrank.com/ko-kr/q/'+kr.slug,'한국 버거 원문')+' '+esc(kr.week)+'</p>':'')+
+ '<small>'+link(ai.url,'출처: GenRank.com · 일본 '+ai.label+' 원문')+' · 측정 주 '+esc(ai.week)+' · <a href="measurements.html#'+config.slug+'">집계 보기</a><br>지도에 연결한 체인 기준. 일본 질문의 AI 언급은 체인 단위이며 이 메뉴의 평가가 아니에요. 국가별 질문과 집계 단위가 달라요.</small></details>';
 }

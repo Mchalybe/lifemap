@@ -43,7 +43,7 @@ function openPair(){
    const heading=labels[s.b]+' · '+p.title+'역';
    return '<article><h3>'+esc(heading)+'</h3><small>'+s.m+'m · 약 '+Math.ceil(s.m/75)+'분'+(near?'':' · 도보 초과')+(!i?' · 한 잔 '+(fact(s.b)[3]?cash(fact(s.b)[3])+'부터':'가격 미확인'):'')+'</small>'+
    scores.map(({hits},j)=>'<div class="pairMeter"><b>'+(j?'동행':'나')+' '+hits.length+'/'+people[j].tags.length+'</b><span>'+people[j].tags.map(t=>(hits.includes(t)?'✓ ':'△ ')+esc(!i&&!t?people[j].cap+'엔 이내':reasons[i][t])).join(' · ')+'</span></div>').join('')+
-   (live?'<small>'+link(questionURL('ja',i),'GenRank.com')+' · AI '+signal+'/'+live.ja.list[i].models+' · '+esc(live.ja.list[i].week)+'</small>':'')+
+   (live?'<small>'+link(questionURL('ja',i),'출처: GenRank.com · '+genQuestion('ja',i))+' · AI '+signal+'/'+live.ja.list[i].models+' · '+esc(live.ja.list[i].week)+'</small>':'')+
    (!k?diff:'')+'<div class="duoLinks"><button data-pairmap="'+k+'">지도에서 보기</button>'+link(pano(s.ll),'거리뷰')+link(walk(p,s),'길찾기')+'</div></article>';
   }).join('')+'<small>✓ 확인한 조건　△ 미충족 또는 자료 부족<br>도보 한도, 가격 조건, 둘 중 낮은 일치율, 일치율 합계, 일본 AI 언급 수, 거리순으로 체인별 한 곳을 골라요. 단골 예시는 바꿀 수 있어요. 기존 개인 설정은 유지돼요.</small>';
   out.onclick=e=>{

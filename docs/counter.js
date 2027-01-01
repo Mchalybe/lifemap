@@ -75,7 +75,7 @@ function compareCounter(i,a,opts){
   const line=b?labels[a.b]+' → '+labels[b.b]+' · '+(f[i]?'주 '+visits+'회':'1회 가정')+'<br>편도 합계 '+diff(delta,'m')+(!i&&x&&y?' · 표시가 '+diff((y-x)*visits,'엔'):''):'이 역에 연결된 후보는 한 곳이에요.';
   show(current.p.title+'역 · '+(i?names[i]:drinks[drink]),'<div class="bill">'+(other.length?'<label>비교할 매장 <select id="otherChain">'+other.map((o,k)=>'<option value="'+k+'" '+(o===b?'selected':'')+'>'+labels[o.b]+' · '+o.m+'m</option>').join('')+'</select></label>':'')+
   '<p class="balance" role="status">'+line+'</p><div class="slips">'+pick(a,'기준')+(b?pick(b,'대안'):'')+'</div><small>✓ 확인　— 초과 또는 미확인 · 역에서 편도 기준. '+(!i?'소형 기본 표시가 기준이며 지점·용량·변경 요금에 따라 달라요. ':'')+'매장을 지정하면 최다 언급 제한보다 우선해요.'+(!f[i]?' 주 1회로 추가돼요.':'')+'</small>'+
-  (live?'<p>'+link(questionURL('ja',i),'출처: GenRank.com')+' · '+esc(live.ja.list[i].week)+'</p>':'')+'</div>');
+  (live?'<p>'+link(questionURL('ja',i),'출처: GenRank.com · '+genQuestion('ja',i))+' · '+esc(live.ja.list[i].week)+'</p>':'')+'</div>');
   if($('otherChain'))$('otherChain').onchange=()=>{display(other[+$('otherChain').value]);$('otherChain').focus()};
   for(const button of document.querySelectorAll('[data-pinchain]'))button.onclick=()=>{
    selected=current.p.title;locks[i]=button.dataset.pinchain;if(!f[i])f[i]=1;beforeTry=null;modal.close();render();$('unlockReach').focus();

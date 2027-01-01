@@ -46,7 +46,7 @@ function exploreReach(i,mins=limit){
    (r.n?r.near.map(({p,s})=>'<button class="reachPick" data-reach="'+plots.indexOf(p)+'" data-chain="'+esc(r.b)+'"><span>'+esc(p.title)+'역'+(extra.some(x=>x.p===p)&&r===wide?' <small>추가</small>':'')+'</span><b>'+s.m+'m · '+Math.ceil(s.m/75)+'분 ›</b></button>').join(''):'<p>시간을 늘리거나 다른 체인을 열어 보세요.</p>')+'</details>';
  }).join('');
  show(city+' · '+names[i]+' 찾기','<div class="reachSheet"><div class="reachTimes">'+[3,5,8,10,15].map(m=>btn('radius',m,m+'분',mins===m)).join('')+'</div>'+proofPanel(i,mins)+'<p class="reachLead">'+line+'</p><div class="reachLegend"><b>체인 선택</b><b>AI 언급</b><b>도보 가능 역</b></div>'+body+
- '<p>역을 누르면 '+mins+'분 기준과 해당 체인이 적용돼요.'+(!f[i]?' 이 업종은 주 1회로 추가돼요.':'')+'</p><small>'+link(questionURL('ja',i),'출처: GenRank.com')+' · '+esc(live.ja.list[i].week)+' 측정 주<br>지도에 연결한 체인 중 공동 최다 포함. 역 대표점에서 편도 75m/분으로 계산한 표본이에요. 같은 매장이 여러 역에서 보일 수 있어요. 가격과 취향은 역 수에 반영하지 않아요. © OpenStreetMap contributors</small></div>');
+ '<p>역을 누르면 '+mins+'분 기준과 해당 체인이 적용돼요.'+(!f[i]?' 이 업종은 주 1회로 추가돼요.':'')+'</p><small>'+link(questionURL('ja',i),'출처: GenRank.com · '+genQuestion('ja',i))+' · '+esc(live.ja.list[i].week)+' 측정 주<br>지도에 연결한 체인 중 공동 최다 포함. 역 대표점에서 편도 75m/분으로 계산한 표본이에요. 같은 매장이 여러 역에서 보일 수 있어요. 가격과 취향은 역 수에 반영하지 않아요. © OpenStreetMap contributors</small></div>');
  const sheet=$('modalBody').querySelector('.reachSheet');
  sheet.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -81,14 +81,13 @@ function coverageGap(i, area, mins) {
 }
 function originLinks(i){
  if(!live)return '측정 자료 없음 · 거리와 메뉴만 비교해요.';
- return '출처: '+link(questionURL('ja',i),'GenRank.com 일본')+' '+esc(live.ja.list[i].week)+' · '+link(questionURL('ko',i),'한국')+' '+esc(live.ko.list[i].week)+' · <a href="measurements.html#'+ids[i]+'">집계 보기</a>';
+ return '출처: GenRank.com · 측정 주 '+link(questionURL('ja',i),genQuestion('ja',i))+' '+esc(live.ja.list[i].week)+' · '+link(questionURL('ko',i),genQuestion('ko',i))+' '+esc(live.ko.list[i].week)+' · <a href="measurements.html#'+ids[i]+'">집계 보기</a>';
 }
 // The weekly comparison spans every active category, independently of the open tab.
 function weeklyLinks(){
  if(!live||!sum())return '';
- const categories=['카페','편의점','잡화','뷰티'];
  const lines=['ja','ko'].map(lang=>{
-  const country=lang==='ko'?'한국':'일본';
+  const categories=genTopics[lang],country=lang==='ko'?'한국':'일본';
   const selected=categories.flatMap((label,i)=>f[i]?[i]:[]);
   const byWeek=new Map();
   for(const i of selected){
@@ -98,7 +97,7 @@ function weeklyLinks(){
   }
   return [...byWeek].map(([week,links])=>country+' '+esc(week)+'　'+links.join(' · ')).join('<br>');
  });
- return '<small class="weeklySources">출처: GenRank.com · 측정 주<br>'+lines.join('<br>')+'</small>';
+ return '<small class="weeklySources">출처: GenRank.com · 질문 원문 · 측정 주<br>'+lines.join('<br>')+'</small>';
 }
 function proofPanel(i,mins){
  const report=coverageGap(i,city,mins);

@@ -43,7 +43,7 @@
  function paint(){
   candidate=mode==='price'?row.cheap:row.arabica;
   shop=candidate&&station.opts.find(s=>s.ref===candidate.ref);
-  document.querySelector('.amEdition').textContent=station.city+' · 혼자 떠난 여행의 첫 아침';
+  document.querySelector('.amEdition').textContent=station.city+' · 여행 첫 아침';
   $('amStation').textContent=station.title+'역 · 도보 5분 ▾';
   document.querySelectorAll('[data-am]').forEach(b=>press(b,b.dataset.am===mode));
   $('amAnswer').innerHTML=amResult(row,mode,study);
@@ -87,6 +87,24 @@
  }
  function proof(){
   const d=study,extra=d.cap>350,canRaise=!!higher&&(extra||d.extra>0);
+  const pair=amWindow(d);
+  $('amWins').hidden=!d.wins;
+  $('amWins').textContent='AI 최다 언급 매장보다 싸고 가까운 역 '+d.wins+'곳 ›';
+  $('amWins').onclick=()=>amAuditOpen(d,(i,key)=>moveTo(plots[i],key,d.cap),'wins');
+  $('amWindow').hidden=!pair;
+  if(pair){
+   const {low,high}=pair;
+   const next=extra?low:high;
+   $('amScope').textContent=d.area+' '+d.total+'개 역 · 도보 '+d.mins+'분 내 아라비카';
+   const flip=$('amFlip'), reveal=$('amReveal');
+   flip.textContent=extra?'350엔으로 복귀':'+'+low.extra+'엔 써보기';
+   press(flip,extra);
+   flip.setAttribute('aria-label',next.cap+'엔으로 예산 변경');
+   flip.onclick=()=>selectStation(station,mode,next.cap);
+   $('amCount').textContent=d.cap+'엔 · '+d.both+'개 역';
+   reveal.setAttribute('aria-label',d.cap+'엔 안에 아라비카가 있는 역 '+d.both+'곳 · '+(d.both?'매장 보기':'이유 보기'));
+   reveal.onclick=()=>amAuditOpen(d,(i,key)=>moveTo(plots[i],key,d.cap),d.both?'both':d.split?'split':'all');
+  }
   $('amFinding').innerHTML=amFinding(d);
   $('amBars').innerHTML=[['가격',d.cheap],['원두',d.arabica],['한 매장에서 둘 다',d.both]].map(([key,n])=>
    '<div><span>'+key+'</span><b>'+n+'개 역</b><i><u style="width:'+n/d.total*100+'%"></u></i></div>').join('');

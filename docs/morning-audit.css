@@ -37,3 +37,6 @@
 #amAuditList .auditShop>small{grid-column:1/-1;word-break:normal}
 #amAuditList .auditDelta{color:#92391d;font-size:14px}
 @media(max-width:360px){#amAuditList .auditTabs button{font-size:13px}#amAuditList .auditStop[open]{padding-inline:9px}}
+#amAuditList .auditTabs:has([data-audit-mode="wins"]){grid-template-columns:repeat(5,minmax(0,1fr))}
+#amAuditList .auditTabs button[data-audit-mode]{padding-inline:1px;font-size:13px}
+#amAuditList #winNote{font-size:14px;line-height:1.55}
