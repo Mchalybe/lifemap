@@ -10,6 +10,15 @@ def read(name):
     return json.loads((WEB/name).read_text(encoding='utf-8-sig').split('=',1)[1].strip().rstrip(';'))
 def url(file):
     return BASE+'/'+file if BASE else file
+def ensure_home_cover():
+    # The home preview is a hand-designed source asset. Seed empty staging
+    # directories, but never overwrite a cover already supplied by the designer.
+    target=WEB/'cover.png'
+    if not target.is_file():
+        source=ROOT/'docs'/'cover.png'
+        if not source.is_file():
+            raise FileNotFoundError('Missing home preview: docs/cover.png')
+        target.write_bytes(source.read_bytes())
 def cover(name,title,desc):
     image=Image.new('RGB',(1200,630),'#f7f7f3')
     draw=ImageDraw.Draw(image)
@@ -115,7 +124,7 @@ def build():
     from station_pages import generate
     generate(page,a,plots,feed,brands,ko,aliases,source)
     page('guide','일본 체인별 도보 가이드',f'일본 47개 도도부현 {len(plots)}개 역에서 평소 가던 가게를 찾아보세요.',guide)
-    cover('cover','내 단골을 일본으로 옮기면?',f'일본 47개 도도부현 · {len(plots)}개 역 도보 생활권 비교')
+    ensure_home_cover()
     index=WEB/'index.html'
     s=index.read_text(encoding='utf-8-sig')
     s=re.sub('<meta property="og:image" content="[^"]*">','<meta property="og:image" content="'+h(url('cover.png'))+'">',s)

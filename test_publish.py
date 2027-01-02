@@ -6,15 +6,28 @@ import shutil, unittest, xml.etree.ElementTree as ET
 import publish
 
 class PublicPages(unittest.TestCase):
+    def test_fixed_cover(self):
+        with TemporaryDirectory() as tmp,patch.object(publish,'WEB',Path(tmp)):
+            target=Path(tmp)/'cover.png'
+            publish.ensure_home_cover()
+            self.assertEqual(target.read_bytes(),(publish.ROOT/'docs'/'cover.png').read_bytes())
+            target.write_bytes(b'custom preview')
+            publish.ensure_home_cover()
+            self.assertEqual(target.read_bytes(),b'custom preview')
+
     def test_public(self):
         with TemporaryDirectory() as tmp:
             web=Path(tmp)
             for name in ('index.html','app.js','geo.js','feed.js'):
                 shutil.copyfile(publish.WEB/name,web/name)
             base='https://example.org/life'
-            with patch.object(publish,'WEB',web),patch.object(publish,'BASE',base),patch.object(publish,'cover'):
+            with patch.object(publish,'WEB',web),patch.object(publish,'BASE',base),patch.object(publish,'cover') as render:
                 publish.build()
+                self.assertEqual((web/'cover.png').read_bytes(),(publish.ROOT/'docs'/'cover.png').read_bytes())
+                (web/'cover.png').write_bytes(b'custom preview')
                 publish.build()
+                self.assertEqual((web/'cover.png').read_bytes(),b'custom preview')
+                self.assertNotIn('cover',[call.args[0] for call in render.call_args_list])
             urls=[e.text for e in ET.parse(web/'sitemap.xml').iter() if e.tag.endswith('}loc')]
             pages=list(web.glob('*.html'))
             self.assertEqual(len(urls),len(pages))
